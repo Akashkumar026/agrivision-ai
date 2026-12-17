@@ -1,0 +1,64 @@
+{
+  "total_verified": 18644,
+  "total_field_eval": 110,
+  "missing_files": 0,
+  "group_leaks": 0,
+  "sha_leaks": 0,
+  "splits": {
+    "train": 13052,
+    "test": 2797,
+    "val": 2795
+  },
+  "by_crop": {
+    "chilli": 531,
+    "groundnut": 3054,
+    "radish": 2739,
+    "tomato": 8384,
+    "rice": 3936
+  },
+  "by_class": {
+    "chilli/cercospora_leaf_spot": 152,
+    "chilli/healthy": 69,
+    "chilli/mites_and_thrips": 107,
+    "chilli/nutritional_deficiency": 102,
+    "chilli/powdery_mildew": 101,
+    "groundnut/early_leaf_spot": 883,
+    "groundnut/healthy": 929,
+    "groundnut/late_leaf_spot": 689,
+    "groundnut/nutrition_deficiency": 327,
+    "groundnut/rust": 226,
+    "radish/black_leaf_spot": 526,
+    "radish/downy_mildew": 591,
+    "radish/flea_beetle": 467,
+    "radish/healthy": 607,
+    "radish/mosaic_virus": 548,
+    "rice/brown_spot": 596,
+    "rice/healthy": 1484,
+    "rice/leaf_blast": 968,
+    "rice/neck_blast": 888,
+    "tomato/bacterial_spot": 2127,
+    "tomato/early_blight": 1000,
+    "tomato/healthy": 1585,
+    "tomato/late_blight": 1901,
+    "tomato/septoria_leaf_spot": 1771
+  },
+  "field_eval_by_class": {
+    "chilli/anthracnose": 8,
+    "chilli/healthy": 6,
+    "chilli/leaf_curl_virus": 44,
+    "groundnut/healthy": 5,
+    "groundnut/leaf_spot": 9,
+    "radish/healthy": 2,
+    "rice/healthy": 16,
+    "rice/leaf_blast": 5,
+    "tomato/early_blight": 2,
+    "tomato/healthy": 11,
+    "tomato/late_blight": 2
+  },
+  "excluded_counts": {
+    "exact_duplicate": 82,
+    "extremely_blurred": 146,
+    "unmapped_or_multilabel_digigreen": 121
+  },
+  "total_excluded": 349
+}

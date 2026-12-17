@@ -1,0 +1,97 @@
+# ==========================================
+# OS & IDE
+# ==========================================
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+*.iml
+
+# ==========================================
+# Python & Virtual Environments
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+ENV/
+
+# ==========================================
+# AI Datasets, Checkpoints & Exported Models
+# ==========================================
+ai_engine/datasets/raw/**
+ai_engine/datasets/datasets/**
+ai_engine/datasets/processed/**
+ai_engine/datasets/processed_field_eval/**
+!ai_engine/datasets/datasets/.gitkeep
+ai_engine/exported_models/**
+!ai_engine/exported_models/.gitkeep
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.h5
+*.hdf5
+*.ckpt
+*.safetensors
+*.pkl
+*.joblib
+*.npy
+*.npz
+*.csv
+!ai_engine/requirements.txt
+
+# ==========================================
+# Flutter & Dart
+# ==========================================
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+**/build/
+mobile_app/.metadata
+mobile_app/android/.gradle/
+mobile_app/android/captures/
+mobile_app/android/gradlew
+mobile_app/android/gradlew.bat
+mobile_app/android/local.properties
+mobile_app/android/**/GeneratedPluginRegistrant.java
+mobile_app/android/app/debug/
+mobile_app/android/app/profile/
+mobile_app/android/app/release/
+
+# ==========================================
+# Logs & Temp
+# ==========================================
+*.log
+tmp/
+temp/
+
+# ==========================================
+# Secrets & Local Environment Files
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+secrets.json
+
