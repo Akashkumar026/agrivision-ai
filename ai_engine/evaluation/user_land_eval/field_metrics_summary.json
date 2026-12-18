@@ -1,0 +1,39 @@
+{
+  "digigreen_supported_v2": {
+    "samples": 49,
+    "accuracy": 0.0408,
+    "macro_precision_true_classes": 0.125,
+    "macro_recall_true_classes": 0.05,
+    "macro_f1_true_classes": 0.0714,
+    "weighted_precision_true_classes": 0.102,
+    "weighted_recall_true_classes": 0.0408,
+    "weighted_f1_true_classes": 0.0583,
+    "true_labels": [
+      "chilli/healthy",
+      "groundnut/healthy",
+      "radish/healthy",
+      "rice/healthy",
+      "rice/leaf_blast",
+      "tomato/early_blight",
+      "tomato/healthy",
+      "tomato/late_blight"
+    ],
+    "union_labels": [
+      "chilli/healthy",
+      "groundnut/early_leaf_spot",
+      "groundnut/healthy",
+      "groundnut/late_leaf_spot",
+      "groundnut/nutrition_deficiency",
+      "groundnut/rust",
+      "radish/healthy",
+      "rice/healthy",
+      "rice/leaf_blast",
+      "rice/neck_blast",
+      "tomato/bacterial_spot",
+      "tomato/early_blight",
+      "tomato/healthy",
+      "tomato/late_blight",
+      "tomato/septoria_leaf_spot"
+    ]
+  }
+}

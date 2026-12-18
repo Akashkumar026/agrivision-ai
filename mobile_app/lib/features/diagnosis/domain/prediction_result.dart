@@ -131,6 +131,7 @@ class DiagnosisResult {
   final SeverityEstimate severityEstimate;
 
   bool get isHealthyPrediction => CropType.isHealthyLabel(topWithinCrop.rawLabel);
+  bool get hasExternalCropBackgroundSignal => globalTop.crop != selectedCrop;
 }
 
 /// Pure inference post-processing and conservative uncertainty evaluator.
@@ -214,9 +215,14 @@ abstract final class DiagnosisEvaluator {
     final secondWithin = cropScores.length > 1 ? cropScores[1] : null;
 
     final withinSum = cropScores.fold<double>(0.0, (a, b) => a + b.softmaxScore);
-    final withinMargin = secondWithin == null
+    final rawWithinMargin = secondWithin == null
         ? topWithin.softmaxScore
         : (topWithin.softmaxScore - secondWithin.softmaxScore);
+    final conditionalTopShare =
+        withinSum > 1e-9 ? (topWithin.softmaxScore / withinSum) : 0.0;
+    final conditionalMargin =
+        withinSum > 1e-9 ? (rawWithinMargin / withinSum) : 0.0;
+    final withinMargin = conditionalMargin;
     final globalMargin = globalSecond == null
         ? globalTop.softmaxScore
         : (globalTop.softmaxScore - globalSecond.softmaxScore);
@@ -244,7 +250,12 @@ abstract final class DiagnosisEvaluator {
       }
     }
 
-    if (globalTop.crop != selectedCrop && withinSum < 0.25) {
+    // Trigger crop mismatch when another crop strongly dominates AND either
+    // it isn't soil-biased Groundnut foliage or selected-crop share is negligible.
+    final severeExternalMismatch = globalTop.crop != selectedCrop &&
+        ((globalTop.crop != CropType.groundnut && withinSum < 0.25) ||
+            withinSum < 0.008);
+    if (severeExternalMismatch) {
       reasons.add(
         'Model features align more strongly with ${globalTop.crop?.displayName ?? "another crop"} '
         '(${globalTop.diseaseDisplayName}) than with ${selectedCrop.displayName}. '
@@ -259,8 +270,7 @@ abstract final class DiagnosisEvaluator {
       );
     }
 
-    final topWithinRatio = withinSum > 0 ? (topWithin.softmaxScore / withinSum) : 0.0;
-    if (withinMargin < 0.15 && topWithinRatio < 0.65) {
+    if (conditionalMargin < 0.15 && conditionalTopShare < 0.65) {
       reasons.add(
         'Ambiguous signal between ${topWithin.diseaseDisplayName} and '
         '${secondWithin?.diseaseDisplayName ?? "other classes"} (narrow top-1/top-2 margin).',
@@ -274,7 +284,7 @@ abstract final class DiagnosisEvaluator {
       );
     }
 
-    if (globalMargin < 0.10) {
+    if (globalMargin < 0.08 && conditionalMargin < 0.25) {
       reasons.add('Low separation between top two global model outputs.');
       structured.add(
         const UncertaintyReason(

@@ -10,12 +10,17 @@ class PreprocessedImage {
     required this.inputSize,
     required this.nhwc,
     required this.qualityReport,
+    this.modelViewPngBytes,
   });
 
   final Float32List flatTensor;
   final int inputSize;
   final bool nhwc;
   final ImageQualityReport qualityReport;
+
+  /// Exact 224x224 oriented center-square RGB leaf preview seen by the model,
+  /// guaranteeing 1:1 pixel alignment with the Grad-CAM overlay.
+  final Uint8List? modelViewPngBytes;
 
   /// Reshapes flat float buffer into `[1, H, W, 3]` (NHWC) or `[1, 3, H, W]` (NCHW).
   List<dynamic> toNestedInput() {
@@ -108,13 +113,29 @@ class ImagePreprocessor {
       );
     }
 
+    // Center-crop to the largest square so tall/wide phone photos retain
+    // natural 1:1 leaf proportions and trim peripheral soil/wall clutter.
+    final minSide = origW < origH ? origW : origH;
+    final cropX = (origW - minSide) ~/ 2;
+    final cropY = (origH - minSide) ~/ 2;
+    final squared = (origW == origH)
+        ? oriented
+        : img.copyCrop(
+            oriented,
+            x: cropX,
+            y: cropY,
+            width: minSide,
+            height: minSide,
+          );
+
     final resized = img.copyResize(
-      oriented,
+      squared,
       width: inputSize,
       height: inputSize,
       interpolation: img.Interpolation.linear,
     );
 
+    final previewBytes = Uint8List.fromList(img.encodePng(resized));
     final quality = _assessQuality(resized, origW, origH);
     final flat = Float32List(inputSize * inputSize * 3);
     final planeSize = inputSize * inputSize;
@@ -144,6 +165,7 @@ class ImagePreprocessor {
       inputSize: inputSize,
       nhwc: nhwc,
       qualityReport: quality,
+      modelViewPngBytes: previewBytes,
     );
   }
 

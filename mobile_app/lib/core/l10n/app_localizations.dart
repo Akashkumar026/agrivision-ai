@@ -115,8 +115,10 @@ class AppLocalizations {
   }
 
   String modelScoreSummary(DiagnosisResult r) {
+    final denom = r.withinCropShare > 1e-6 ? r.withinCropShare : 1.0;
+    final condScore = (r.topWithinCrop.softmaxScore / denom) * 100;
     return tArgs('model_score_line', {
-      'score': (r.topWithinCrop.softmaxScore * 100).toStringAsFixed(1),
+      'score': condScore.toStringAsFixed(1),
       'margin': (r.withinCropMargin * 100).toStringAsFixed(1),
       'ms': '${r.inferenceMs}',
     });
@@ -517,6 +519,8 @@ class AppLocalizations {
           'Gallery/photo access permission was denied. Allow photo access in Android settings to choose leaf photos.',
       'gal_perm_permanent':
           'Gallery/photo permission is permanently denied. Enable Photos/Media access in Android settings.',
+      'soil_bg_caution':
+          'Outdoor soil or wide foliage background detected; showing within-{crop} comparison cautiously. Verify with crop guide or expert.',
     },
     'ta': {
       'app_name': 'அக்ரிவிஷன் AI',
@@ -843,6 +847,8 @@ class AppLocalizations {
           'கேலரி/புகைப்பட அனுமதி மறுக்கப்பட்டது. இலைப் படத்தைத் தேர்ந்தெடுக்க அமைப்புகளில் புகைப்பட அனுமதியை வழங்கவும்.',
       'gal_perm_permanent':
           'கேலரி அனுமதி நிரந்தரமாக மறுக்கப்பட்டது. Android அமைப்புகளில் புகைப்பட அனுமதியை இயக்கவும்.',
+      'soil_bg_caution':
+          'வயல் மண் அல்லது பரந்த பின்னணி கண்டறியப்பட்டது; {crop} பயிருக்குள் மட்டும் கவனமாக ஒப்பீடு காட்டப்படுகிறது. நிபுணரிடம் சரிபார்க்கவும்.',
     },
     'hi': {
       'app_name': 'एग्रीविजन AI',
@@ -1167,6 +1173,8 @@ class AppLocalizations {
           'गैलरी/फ़ोटो अनुमति अस्वीकृत हुई। पत्ती की फ़ोटो चुनने के लिए Android सेटिंग्स में फ़ोटो अनुमति दें।',
       'gal_perm_permanent':
           'गैलरी अनुमति स्थायी रूप से अस्वीकृत है। कृपया Android सेटिंग्स में फ़ोटो अनुमति चालू करें।',
+      'soil_bg_caution':
+          'बाहरी मिट्टी या फैली पत्तियों की पृष्ठभूमि मिली; {crop} के भीतर तुलनात्मक संकेत सावधानी से दिखाया जा रहा है। विशेषज्ञ से सत्यापित करें।',
     },
     'te': {
       'app_name': 'అగ్రివిజన్ AI',
@@ -1493,6 +1501,8 @@ class AppLocalizations {
           'గ్యాలరీ/ఫోటో అనుమతి నిరాకరించబడింది. ఆకు ఫోటోను ఎంచుకోవడానికి Android సెట్టింగ్‌లలో ఫోటో అనుమతి ఇవ్వండి.',
       'gal_perm_permanent':
           'గ్యాలరీ అనుమతి శాశ్వతంగా నిరాకరించబడింది. Android సెట్టింగ్‌లలో ఫోటో అనుమతిని ఆన్ చేయండి.',
+      'soil_bg_caution':
+          'బయటి మట్టి లేదా విస్తృత ఆకుల నేపథ్యం గుర్తించబడింది; {crop} పంటలో మాత్రమే జాగ్రత్తగా పోలిక చూపబడుతోంది. నిపుణుడితో నిర్ధారించండి.',
     },
   };
 }

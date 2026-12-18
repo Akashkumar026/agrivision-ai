@@ -4,7 +4,7 @@ abstract final class AppConstants {
   static const String appSubtitle =
       'Offline Crop Disease Screening & Farmer Assistance';
   static const String milestoneLabel =
-      'AgriVision AI v5.0.0 — Grad-CAM, Field History & Gallery Access';
+      'AgriVision AI v6.0.0 — Aligned Thermal Grad-CAM & Field Screening';
 
   /// Optional hosted backend base URL (`--dart-define=AGRIVISION_API_URL=...`).
   /// Empty by default so unconfigured builds never hit localhost silently.

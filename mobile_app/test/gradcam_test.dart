@@ -114,15 +114,15 @@ void main() {
       expect(decoded!.width, 224);
       expect(decoded.height, 224);
 
-      // Corner (0,0) has near-zero heatmap activation -> fully transparent
+      // Corner (0,0) has near-zero heatmap activation -> 100% transparent (no blue wash)
       final cornerPixel = decoded.getPixel(0, 0);
-      expect(cornerPixel.a, lessThan(20));
+      expect(cornerPixel.a, equals(0));
 
-      // Center (112,112) has peak activation -> dark-red/crimson jet peak with high alpha
+      // Center (112,112) has peak activation -> bright crimson thermal glow
       final centerPixel = decoded.getPixel(112, 112);
       expect(centerPixel.a, greaterThan(150));
-      expect(centerPixel.r, greaterThan(120));
-      expect(centerPixel.b, lessThan(30));
+      expect(centerPixel.r, greaterThan(180));
+      expect(centerPixel.b, lessThan(40));
     });
   });
 

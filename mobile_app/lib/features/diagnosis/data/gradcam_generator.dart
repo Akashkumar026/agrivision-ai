@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
@@ -81,11 +80,13 @@ class GradCamExplanation {
     required this.grid7x7,
     required this.targetClassIndex,
     required this.overlayPngBytes,
+    this.alignedPreviewPngBytes,
   });
 
   final List<double> grid7x7; // 49 normalized values in [0, 1]
   final int targetClassIndex;
   final Uint8List overlayPngBytes;
+  final Uint8List? alignedPreviewPngBytes;
 }
 
 /// Pure-Dart analytical Grad-CAM over MobileNetV3-Small's last conv layer (7x7x576).
@@ -159,78 +160,154 @@ abstract final class GradCamGenerator {
       channelWeights[k] /= cells;
     }
 
-    // 4. Spatial weighted sum + ReLU
+    // 4. Spatial weighted sum + ReLU (with relative pre-ReLU fallback when class logit is negative)
+    final signedCam = List<double>.filled(cells, 0.0);
     final rawCam = List<double>.filled(cells, 0.0);
-    var minVal = double.infinity;
-    var maxVal = 0.0;
+    var minRelu = double.infinity;
+    var maxRelu = 0.0;
+    var minSigned = double.infinity;
+    var maxSigned = double.negativeInfinity;
+
     for (var cell = 0; cell < cells; cell++) {
       final base = cell * kDim;
       var s = 0.0;
       for (var k = 0; k < kDim; k++) {
         s += channelWeights[k] * convFeaturesNhwc[base + k];
       }
+      signedCam[cell] = s;
+      if (s < minSigned) minSigned = s;
+      if (s > maxSigned) maxSigned = s;
+
       final relu = s > 0.0 ? s : 0.0;
       rawCam[cell] = relu;
-      if (relu < minVal) minVal = relu;
-      if (relu > maxVal) maxVal = relu;
+      if (relu < minRelu) minRelu = relu;
+      if (relu > maxRelu) maxRelu = relu;
     }
 
-    if (maxVal - minVal <= 1e-8) {
-      return List<double>.filled(cells, 0.0);
+    if (maxRelu - minRelu > 1e-8) {
+      final range = maxRelu - minRelu;
+      return [
+        for (final v in rawCam) ((v - minRelu) / range).clamp(0.0, 1.0),
+      ];
     }
-    final range = maxVal - minVal;
-    return [
-      for (final v in rawCam) ((v - minVal) / range).clamp(0.0, 1.0),
-    ];
+    if (maxSigned - minSigned > 1e-8) {
+      final range = maxSigned - minSigned;
+      return [
+        for (final v in signedCam) ((v - minSigned) / range).clamp(0.0, 1.0),
+      ];
+    }
+    return List<double>.filled(cells, 0.0);
   }
 
-  /// Renders a smooth bilinear 224x224 RGBA heat-map overlay PNG from the 7x7 map.
+  /// Renders a smooth, transparent-background 224x224 thermal heat-map PNG from the 7x7 map.
   static Uint8List renderOverlayPng(
     List<double> grid, {
     int gridSize = 7,
     int outSize = 224,
   }) {
-    final overlay = img.Image(width: outSize, height: outSize, numChannels: 4);
+    final scalar = Float64List(outSize * outSize);
     final denom = outSize > 1 ? (outSize - 1).toDouble() : 1.0;
 
+    // 1. Bicubic-smooth (Catmull-Rom) upsample from 7x7 to 224x224
     for (var y = 0; y < outSize; y++) {
       final gy = (y / denom) * (gridSize - 1);
       final y0 = gy.floor().clamp(0, gridSize - 1);
       final y1 = (y0 + 1).clamp(0, gridSize - 1);
-      final wy = gy - y0;
+      final ty = _smoothStep(gy - y0);
 
       for (var x = 0; x < outSize; x++) {
         final gx = (x / denom) * (gridSize - 1);
         final x0 = gx.floor().clamp(0, gridSize - 1);
         final x1 = (x0 + 1).clamp(0, gridSize - 1);
-        final wx = gx - x0;
+        final tx = _smoothStep(gx - x0);
 
         final v00 = grid[y0 * gridSize + x0];
         final v10 = grid[y0 * gridSize + x1];
         final v01 = grid[y1 * gridSize + x0];
         final v11 = grid[y1 * gridSize + x1];
 
-        final top = v00 * (1 - wx) + v10 * wx;
-        final bot = v01 * (1 - wx) + v11 * wx;
-        final val = (top * (1 - wy) + bot * wy).clamp(0.0, 1.0);
+        final top = v00 * (1 - tx) + v10 * tx;
+        final bot = v01 * (1 - tx) + v11 * tx;
+        scalar[y * outSize + x] = (top * (1 - ty) + bot * ty).clamp(0.0, 1.0);
+      }
+    }
 
-        final (r, g, b, a) = _jetColor(val);
+    // 2. Separable smoothing pass to eliminate coarse 7x7 grid blocks
+    final smoothed = _separableBlur(scalar, outSize, radius: 6);
+    var peak = 0.0;
+    for (final v in smoothed) {
+      if (v > peak) peak = v;
+    }
+
+    final overlay = img.Image(width: outSize, height: outSize, numChannels: 4);
+    final invPeak = peak > 1e-6 ? 1.0 / peak : 1.0;
+    for (var y = 0; y < outSize; y++) {
+      for (var x = 0; x < outSize; x++) {
+        final normVal = (smoothed[y * outSize + x] * invPeak).clamp(0.0, 1.0);
+        final (r, g, b, a) = _thermalColor(normVal);
         overlay.setPixelRgba(x, y, r, g, b, a);
       }
     }
     return Uint8List.fromList(img.encodePng(overlay));
   }
 
-  static (int, int, int, int) _jetColor(double t) {
-    // Keep very low activation pixels translucent so background leaf remains visible.
-    if (t < 0.12) {
-      final a = ((t / 0.12) * 70).round().clamp(0, 255);
-      return (30, 80, 200, a);
+  static double _smoothStep(double t) {
+    final c = t.clamp(0.0, 1.0);
+    return c * c * (3.0 - 2.0 * c);
+  }
+
+  static Float64List _separableBlur(Float64List src, int size, {int radius = 6}) {
+    final tmp = Float64List(src.length);
+    final dst = Float64List(src.length);
+    final win = 2 * radius + 1;
+
+    for (var y = 0; y < size; y++) {
+      final rowOff = y * size;
+      for (var x = 0; x < size; x++) {
+        var acc = 0.0;
+        for (var dx = -radius; dx <= radius; dx++) {
+          final sx = (x + dx).clamp(0, size - 1);
+          acc += src[rowOff + sx];
+        }
+        tmp[rowOff + x] = acc / win;
+      }
     }
-    final r = ((1.5 - (4.0 * t - 3.0).abs()).clamp(0.0, 1.0) * 255).round();
-    final g = ((1.5 - (4.0 * t - 2.0).abs()).clamp(0.0, 1.0) * 255).round();
-    final b = ((1.5 - (4.0 * t - 1.0).abs()).clamp(0.0, 1.0) * 255).round();
-    final a = (110 + math.min(1.0, t) * 145).round().clamp(0, 255);
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        var acc = 0.0;
+        for (var dy = -radius; dy <= radius; dy++) {
+          final sy = (y + dy).clamp(0, size - 1);
+          acc += tmp[sy * size + x];
+        }
+        dst[y * size + x] = acc / win;
+      }
+    }
+    return dst;
+  }
+
+  /// Transparent-background thermal map (clear -> yellow -> orange -> crimson)
+  /// so healthy background foliage stays crisp and unobstructed.
+  static (int, int, int, int) _thermalColor(double t) {
+    if (t < 0.20) {
+      return (0, 0, 0, 0);
+    }
+    if (t < 0.50) {
+      final f = (t - 0.20) / 0.30;
+      final a = (f * 145).round().clamp(0, 255);
+      return (255, 224, 32, a);
+    }
+    if (t < 0.78) {
+      final f = (t - 0.50) / 0.28;
+      final g = (224 - f * 106).round().clamp(0, 255);
+      final b = (32 - f * 20).round().clamp(0, 255);
+      final a = (145 + f * 60).round().clamp(0, 255);
+      return (255, g, b, a);
+    }
+    final f = ((t - 0.78) / 0.22).clamp(0.0, 1.0);
+    final r = (255 - f * 20).round().clamp(0, 255);
+    final g = (118 - f * 90).round().clamp(0, 255);
+    final b = (12 + f * 16).round().clamp(0, 255);
+    final a = (205 + f * 30).round().clamp(0, 255);
     return (r, g, b, a);
   }
 }

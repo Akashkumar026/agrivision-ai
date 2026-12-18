@@ -943,11 +943,14 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
             const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.memory(
-                _selectedImageBytes!,
+              child: Container(
+                color: AppTheme.softSurface,
                 height: 220,
                 width: double.infinity,
-                fit: BoxFit.cover,
+                child: Image.memory(
+                  _selectedImageBytes!,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
           ],
@@ -1098,6 +1101,16 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               ),
             ],
             const SizedBox(height: 10),
+            if (r.hasExternalCropBackgroundSignal) ...[
+              AgriNoticeBox(
+                text: l10n.tArgs('soil_bg_caution', {
+                  'crop': l10n.cropName(r.selectedCrop),
+                }),
+                icon: Icons.warning_amber_rounded,
+                isWarning: true,
+              ),
+              const SizedBox(height: 8),
+            ],
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(

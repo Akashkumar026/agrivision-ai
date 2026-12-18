@@ -193,6 +193,7 @@ class LiteRtDiseaseClassifier implements DiseaseClassifier {
       return (
         input: processed.toNestedInput(),
         quality: processed.qualityReport,
+        previewPng: processed.modelViewPngBytes,
       );
     });
 
@@ -247,6 +248,7 @@ class LiteRtDiseaseClassifier implements DiseaseClassifier {
       final targetIdx = preliminary.topWithinCrop.index;
       final spatialSize = _spatialSize;
       final fmapCopy = fmapFloats;
+      final previewCopy = prepared.previewPng;
       gradCam = await Isolate.run(() {
         final grid = GradCamGenerator.computeGrid7x7(
           convFeaturesNhwc: fmapCopy,
@@ -262,6 +264,7 @@ class LiteRtDiseaseClassifier implements DiseaseClassifier {
           grid7x7: grid,
           targetClassIndex: targetIdx,
           overlayPngBytes: overlay,
+          alignedPreviewPngBytes: previewCopy,
         );
       });
     }

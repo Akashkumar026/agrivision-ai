@@ -28,32 +28,42 @@ class GradCamHeatmapCard extends StatefulWidget {
 
 class _GradCamHeatmapCardState extends State<GradCamHeatmapCard> {
   _HeatMapViewMode _mode = _HeatMapViewMode.overlay;
-  double _opacity = 0.55;
+  double _opacity = 0.72;
 
-  Widget _buildImageCanvas({required bool showOverlay, double height = 210}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: SizedBox(
-        height: height,
-        width: double.infinity,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.memory(
-              widget.originalImageBytes,
-              fit: BoxFit.cover,
-              gaplessPlayback: true,
-            ),
-            if (showOverlay)
-              Opacity(
-                opacity: _opacity,
-                child: Image.memory(
-                  widget.explanation.overlayPngBytes,
-                  fit: BoxFit.cover,
+  Widget _buildImageCanvas({required bool showOverlay, double maxSize = 240}) {
+    final baseBytes =
+        widget.explanation.alignedPreviewPngBytes ?? widget.originalImageBytes;
+    final fitMode = widget.explanation.alignedPreviewPngBytes != null
+        ? BoxFit.fill
+        : BoxFit.contain;
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxSize, maxWidth: maxSize),
+        child: AspectRatio(
+          aspectRatio: 1.0,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.memory(
+                  baseBytes,
+                  fit: fitMode,
                   gaplessPlayback: true,
                 ),
-              ),
-          ],
+                if (showOverlay)
+                  Opacity(
+                    opacity: _opacity,
+                    child: Image.memory(
+                      widget.explanation.overlayPngBytes,
+                      fit: BoxFit.fill,
+                      gaplessPlayback: true,
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -130,7 +140,7 @@ class _GradCamHeatmapCardState extends State<GradCamHeatmapCard> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        _buildImageCanvas(showOverlay: false, height: 155),
+                        _buildImageCanvas(showOverlay: false, maxSize: 155),
                       ],
                     ),
                   ),
@@ -148,7 +158,7 @@ class _GradCamHeatmapCardState extends State<GradCamHeatmapCard> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        _buildImageCanvas(showOverlay: true, height: 155),
+                        _buildImageCanvas(showOverlay: true, maxSize: 155),
                       ],
                     ),
                   ),
@@ -183,13 +193,13 @@ class _GradCamHeatmapCardState extends State<GradCamHeatmapCard> {
                 height: 10,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(5),
+                  border: Border.all(color: AppTheme.borderSubtle),
                   gradient: const LinearGradient(
                     colors: [
-                      Color(0xFF0040B0),
-                      Color(0xFF00A8C8),
-                      Color(0xFF28C850),
-                      Color(0xFFF5D020),
-                      Color(0xFFE02020),
+                      Color(0xFFFFFFFF),
+                      Color(0xFFFFE020),
+                      Color(0xFFFF760C),
+                      Color(0xFFEB1C1C),
                     ],
                   ),
                 ),
