@@ -269,4 +269,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ஆஃப்லைன் சோதனைப் பதிவுகள் இல்லை.'), findsOneWidget);
   });
+
+  testWidgets('Handles denied gallery permission safely with localized error', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final classifier = _FakeClassifier(
+      logitsBuilder: (_) => List<double>.filled(24, 0.0),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: DiagnosisScreen(
+            classifier: classifier,
+            galleryPermissionRequester: () async => false,
+            imageBytesPicker: (_) async => _sampleLeafBytes(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Gallery'));
+    await tester.tap(find.text('Gallery'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(AppLocalizations(const Locale('en')).t('gal_perm_denied')),
+      findsOneWidget,
+    );
+  });
 }

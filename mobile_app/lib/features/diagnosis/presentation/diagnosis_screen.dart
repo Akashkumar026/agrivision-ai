@@ -1,6 +1,8 @@
-import 'dart:typed_data';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -24,6 +26,7 @@ import 'widgets/severity_pending_card.dart';
 
 typedef ImageBytesPicker = Future<Uint8List?> Function(ImageSource source);
 typedef CameraPermissionRequester = Future<bool> Function();
+typedef GalleryPermissionRequester = Future<bool> Function();
 typedef _LocalizedErrorBuilder = String Function(AppLocalizations l10n);
 
 /// Main offline screening screen for AgriVision AI (Step 4 & Step 5 safe link).
@@ -35,6 +38,7 @@ class DiagnosisScreen extends StatefulWidget {
     this.fieldHistoryRepository,
     this.imageBytesPicker,
     this.cameraPermissionRequester,
+    this.galleryPermissionRequester,
     this.selectedCrop = CropType.tomato,
     this.onCropChanged,
     this.onOpenGeneralCropGuide,
@@ -48,6 +52,7 @@ class DiagnosisScreen extends StatefulWidget {
   final FieldHistoryRepository? fieldHistoryRepository;
   final ImageBytesPicker? imageBytesPicker;
   final CameraPermissionRequester? cameraPermissionRequester;
+  final GalleryPermissionRequester? galleryPermissionRequester;
   final CropType selectedCrop;
   final ValueChanged<CropType>? onCropChanged;
   final ValueChanged<CropType>? onOpenGeneralCropGuide;
@@ -289,6 +294,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
       if (!mounted) return;
       setState(() => _initializingModel = false);
       widget.onModelStatusChanged?.call(ModelHealthState.ready);
+      await _recoverLostImage();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -327,20 +333,103 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     return false;
   }
 
+  /// Requests Android media/storage permission when needed for OEM galleries,
+  /// while still allowing Android's system Photo Picker when available.
+  Future<bool> _requestGalleryPermission() async {
+    if (widget.galleryPermissionRequester != null) {
+      final allowed = await widget.galleryPermissionRequester!();
+      if (!allowed && mounted) {
+        setState(() {
+          _imageErrorBuilder = (l10n) => l10n.t('gal_perm_denied');
+        });
+      }
+      return allowed;
+    }
+    if (kIsWeb || !Platform.isAndroid) return true;
+    try {
+      final photosStatus = await Permission.photos.request();
+      if (photosStatus.isGranted || photosStatus.isLimited) {
+        return true;
+      }
+      final storageStatus = await Permission.storage.request();
+      if (storageStatus.isGranted || storageStatus.isLimited) {
+        return true;
+      }
+    } catch (_) {
+      // Fall through so Android Photo Picker / SAF GET_CONTENT can still run.
+    }
+    // Modern Android Photo Picker & SAF grant temporary URI access without
+    // broad media permissions; allow pickImage to proceed and report only if
+    // the platform actually denies access.
+    return true;
+  }
+
+  Future<void> _recoverLostImage() async {
+    if (kIsWeb || widget.imageBytesPicker != null) return;
+    if (!Platform.isAndroid) return;
+    try {
+      final LostDataResponse response = await _picker.retrieveLostData();
+      if (response.isEmpty || response.file == null) return;
+      final bytes = await _readXFileBytes(response.file!);
+      if (bytes == null || bytes.isEmpty || !mounted || !_classifier.isReady) {
+        return;
+      }
+      final result = await _classifier.classifyImageBytes(
+        bytes,
+        selectedCrop: _selectedCrop,
+      );
+      if (!mounted) return;
+      setState(() {
+        _selectedImageBytes = bytes;
+        _selectedImagePath = response.file!.path;
+        _result = result;
+        _savedToField = false;
+      });
+      await _recordScreening(result);
+    } catch (_) {
+      // Ignore recoverable lost-data errors safely.
+    }
+  }
+
+  Future<Uint8List?> _readXFileBytes(XFile xfile) async {
+    var bytes = await xfile.readAsBytes();
+    if (bytes.isEmpty && xfile.path.isNotEmpty) {
+      final file = File(xfile.path);
+      if (await file.exists()) {
+        bytes = await file.readAsBytes();
+      }
+    }
+    return bytes;
+  }
+
   Future<(Uint8List, String?)?> _pickImageData(ImageSource source) async {
     if (widget.imageBytesPicker != null) {
       final b = await widget.imageBytesPicker!(source);
       if (b == null) return null;
       return (b, null);
     }
-    final xfile = await _picker.pickImage(
-      source: source,
-      maxWidth: 1600,
-      maxHeight: 1600,
-      imageQuality: 95,
-    );
+    XFile? xfile;
+    try {
+      xfile = await _picker.pickImage(
+        source: source,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 95,
+      );
+    } on PlatformException {
+      // Retry without native bitmap resizer in case OEM gallery URI/format
+      // fails inside ImageResizer; ImagePreprocessor resizes safely in Dart.
+      xfile = await _picker.pickImage(source: source);
+    }
     if (xfile == null) return null;
-    return (await xfile.readAsBytes(), xfile.path);
+    final bytes = await _readXFileBytes(xfile);
+    if (bytes == null || bytes.isEmpty) {
+      throw InvalidImageException(
+        'Selected image file is empty or unreadable.',
+        reason: InvalidImageReason.empty,
+      );
+    }
+    return (bytes, xfile.path);
   }
 
   Future<void> _handlePickImage(ImageSource source) async {
@@ -358,6 +447,9 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
 
     if (source == ImageSource.camera) {
       final granted = await _requestCameraPermission();
+      if (!granted) return;
+    } else if (source == ImageSource.gallery) {
+      final granted = await _requestGalleryPermission();
       if (!granted) return;
     }
 
@@ -384,6 +476,22 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
         _processingImage = false;
       });
       await _recordScreening(result);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      final code = e.code.toLowerCase();
+      final isPerm = code.contains('photo_access_denied') ||
+          code.contains('camera_access_denied') ||
+          code.contains('permission');
+      setState(() {
+        _result = null;
+        _savedToField = false;
+        _imageErrorBuilder = (l10n) => isPerm
+            ? (source == ImageSource.camera
+                ? l10n.t('cam_perm_denied')
+                : l10n.t('gal_perm_denied'))
+            : '${l10n.t('analyze_failed')}: ${e.message ?? e.code}';
+        _processingImage = false;
+      });
     } on InvalidImageException catch (e) {
       if (!mounted) return;
       setState(() {

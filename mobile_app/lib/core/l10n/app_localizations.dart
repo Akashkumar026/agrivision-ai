@@ -513,6 +513,10 @@ class AppLocalizations {
       'saved_to_field_toast': 'Saved to selected field history.',
       'save_btn': 'Save',
       'model_version_label': 'Model',
+      'gal_perm_denied':
+          'Gallery/photo access permission was denied. Allow photo access in Android settings to choose leaf photos.',
+      'gal_perm_permanent':
+          'Gallery/photo permission is permanently denied. Enable Photos/Media access in Android settings.',
     },
     'ta': {
       'app_name': 'அக்ரிவிஷன் AI',
@@ -835,6 +839,10 @@ class AppLocalizations {
       'saved_to_field_toast': 'தேர்ந்தெடுத்த வயல் வரலாற்றில் சேமிக்கப்பட்டது.',
       'save_btn': 'சேமி',
       'model_version_label': 'மாதிரி',
+      'gal_perm_denied':
+          'கேலரி/புகைப்பட அனுமதி மறுக்கப்பட்டது. இலைப் படத்தைத் தேர்ந்தெடுக்க அமைப்புகளில் புகைப்பட அனுமதியை வழங்கவும்.',
+      'gal_perm_permanent':
+          'கேலரி அனுமதி நிரந்தரமாக மறுக்கப்பட்டது. Android அமைப்புகளில் புகைப்பட அனுமதியை இயக்கவும்.',
     },
     'hi': {
       'app_name': 'एग्रीविजन AI',
@@ -1155,6 +1163,10 @@ class AppLocalizations {
       'saved_to_field_toast': 'चयनित खेत के इतिहास में सहेजा गया।',
       'save_btn': 'सहेजें',
       'model_version_label': 'मॉडल',
+      'gal_perm_denied':
+          'गैलरी/फ़ोटो अनुमति अस्वीकृत हुई। पत्ती की फ़ोटो चुनने के लिए Android सेटिंग्स में फ़ोटो अनुमति दें।',
+      'gal_perm_permanent':
+          'गैलरी अनुमति स्थायी रूप से अस्वीकृत है। कृपया Android सेटिंग्स में फ़ोटो अनुमति चालू करें।',
     },
     'te': {
       'app_name': 'అగ్రివిజన్ AI',
@@ -1477,6 +1489,10 @@ class AppLocalizations {
       'saved_to_field_toast': 'ఎంచుకున్న పొలం చరిత్రలో సేవ్ చేయబడింది.',
       'save_btn': 'సేవ్ చేయండి',
       'model_version_label': 'మోడల్',
+      'gal_perm_denied':
+          'గ్యాలరీ/ఫోటో అనుమతి నిరాకరించబడింది. ఆకు ఫోటోను ఎంచుకోవడానికి Android సెట్టింగ్‌లలో ఫోటో అనుమతి ఇవ్వండి.',
+      'gal_perm_permanent':
+          'గ్యాలరీ అనుమతి శాశ్వతంగా నిరాకరించబడింది. Android సెట్టింగ్‌లలో ఫోటో అనుమతిని ఆన్ చేయండి.',
     },
   };
 }
