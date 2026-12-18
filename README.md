@@ -6,22 +6,23 @@
 
 ## 1. Project Overview & Key Features
 
-AgriVision AI is an offline-first Android application built to assist farmers across **Rice, Tomato, Groundnut, Chilli, and Radish** with three integrated modules:
+AgriVision AI is an offline-first Android application with hybrid online synchronization built to assist farmers across **Rice, Tomato, Groundnut, Chilli, and Radish** across five unified destinations:
 
-1. **Offline Leaf Screening (`Leaf Screening`)**:
+1. **Home Dashboard (`Home`)**:
+   - Non-blocking launch displaying live **Online / Offline** status, **last successful sync timestamp**, **on-device AI model readiness**, quick-launch workflow cards, and live/cached **Open-Meteo (`CC BY 4.0`) Weather & Deterministic Crop Advisories**.
+2. **Offline Leaf Screening (`Leaf Screening`)**:
    - On-device LiteRT (`flutter_litert`) inference using quantized Float16 `MobileNetV3-Small` (`24` verified crop/disease classes, `2.98 MB`).
    - Camera & gallery image selection with local image quality checks (Laplacian sharpness, brightness/exposure, foliage visibility) executed in a background Dart `Isolate`.
    - User-provided 5-crop filtering and a **conservative uncertainty fallback** that avoids unverified diagnoses.
-2. **Verified Farmer Assistance (`Farmer Guide`)**:
-   - `100%` offline structured knowledge base (`crops`, `diseases`, `remedies`, `procedures`, `sources`, `translations`) backed by **TNAU Agritech Portal**, **ICAR**, **NHB**, and **CIB&RC / DPPQS**.
+3. **Verified Farmer Assistance (`Farmer Guide`)**:
+   - `100%` offline structured knowledge base (`crops`, `diseases`, `remedies`, `procedures`, `sources`, `translations`) backed by **TNAU Agritech Portal**, **ICAR**, **NHB**, and **CIB&RC / DPPQS**, with optional online reviewed updates (`HybridKnowledgeBaseRepository`), source URL/review date attribution, and online-only cache clearing.
    - Strict separation between educational guidance and automated screening; chemical guidance enforces expert / approved product-label verification (`"Chemical recommendation requires verification from an agricultural expert or approved product label."`).
-3. **Smart Cost Estimator (`Cost Estimator`)**:
-   - Offline **Per-Acre** (`9` categories, multi-acre scaling) and **Per-Plant** (`6` categories) calculators in Indian Rupees (`₹`) with 2 decimal places.
-   - Local `SharedPreferences` persistence to save, view, compare two estimates, and delete records using **user-entered local rates** (never invented market prices).
-4. **Complete Persistent Multilingual Interface**:
-   - Runtime switching and persistent offline storage (`SharedPreferences`) across **English (`en`)**, **Tamil (`தமிழ்`)**, **Hindi (`हिन्दी`)**, and **Telugu (`తెలుగు`)**, covering all UI controls, screening errors/quality metrics/24 disease names, Knowledge Base crop/disease/remedy/procedure content, and Cost Estimator workflows.
-5. **Local Offline Screening History**:
-   - Stores recent offline screening summaries (`SharedPreferences`, max 25 records) without automatically attaching disease-specific remedies, with confirmation-protected deletion.
+4. **Smart Cost Estimator (`Cost Estimator`)**:
+   - Offline **Per-Acre** (`9` categories, multi-acre scaling) and **Per-Plant** (`6` categories) calculators in Indian Rupees (`₹`) with 2 decimal places, estimation comparison, and confirmation-protected deletion.
+   - Optional separated **AGMARKNET Wholesale Market Reference Card** (`INR/Quintal`) via backend proxy (`data.gov.in` resource `9ef84268-d588-465a-a308-a864a43d0070`) enforcing a 30-minute TTL without ever replacing user-entered cultivation costs or inventing market rates.
+5. **Centralized My Records (`My Records`) & Persistent Multilingual UI**:
+   - Unified view of saved offline leaf screenings (with experimental warnings) and saved cost estimates, permanently protected from cache cleanup (`ControlledCacheStore` isolates online caches from user records and AI assets).
+   - Runtime switching and persistent offline storage (`SharedPreferences`) across **English (`en`)**, **Tamil (`தமிழ்`)**, **Hindi (`हिन्दी`)**, and **Telugu (`తెలుగు`)**.
 
 ### Design Direction
 - Bright, minimal Material 3 interface built on **pure white** (`#FFFFFF`), **forest green** (`#1B5E20`), **pale green** (`#E8F5E9`), and **muted gold** (`#C5A059`) accents.
@@ -37,12 +38,17 @@ agrivision-ai/
 │   │   ├── models/             # Quantized FP16 LiteRT model & 24-class metadata
 │   │   └── knowledge_base/     # Bundled offline JSON knowledge base
 │   ├── lib/
-│   │   ├── core/               # Theme, constants, EN/TA/HI/TE localizations
+│   │   ├── core/               # Theme, constants, l10n, network, cache & sync coordinator
 │   │   └── features/
+│   │       ├── home/           # Home Dashboard & weather/sync overview
 │   │       ├── diagnosis/      # LiteRT inference, isolate preprocessing, screening UI
-│   │       ├── assistance/     # Offline KB repository & Farmer Guide UI
-│   │       └── cost_estimator/ # Offline INR cost calculator, storage & UI
-│   └── test/                   # Unit, widget, small-screen & integration tests
+│   │       ├── assistance/     # Hybrid KB repository & Farmer Guide UI
+│   │       ├── cost_estimator/ # Offline INR cost calculator & separated market card
+│   │       ├── weather/        # Open-Meteo HTTPS client & deterministic crop advisories
+│   │       ├── market/         # AGMARKNET price reference client (30-min TTL)
+│   │       └── records/        # Centralized My Records (screenings + cost estimates)
+│   └── test/                   # Unit, cache/sync, online/offline, 320x568 & 412x915 tests
+├── backend/                    # Modular Python FastAPI API service (see backend/README.md)
 ├── ai_engine/                  # Python ML pipeline (.venv & .venv_export gitignored)
 │   ├── preprocessing/          # Dataset download, quality check & leakage-free splits
 │   ├── training/               # MobileNetV3-Small training & checkpoints
@@ -63,16 +69,16 @@ agrivision-ai/
 
 ---
 
-## 4. Download & Install Android APK (`v2.0.0`)
+## 4. Download & Install Android APK (`v3.0.0`)
 
-1. Download **`AgriVision-AI-v2.0.0.apk`** from the GitHub Release page:
-   - **GitHub Release**: https://github.com/Akashkumar026/agrivision-ai/releases/tag/v2.0.0
-   - **Direct Asset**: `AgriVision-AI-v2.0.0.apk` (`85,207,003` bytes / `81.3 MB`)
-   - **SHA-256**: `661A068076D005E73D2EE49B38F81C2558FB9E799A2B1A63BCF52FCD40AF64C0`
+1. Download **`AgriVision-AI-v3.0.0.apk`** from the GitHub Release page:
+   - **GitHub Release**: https://github.com/Akashkumar026/agrivision-ai/releases/tag/v3.0.0
+   - **Direct Asset**: `AgriVision-AI-v3.0.0.apk` (`87,338,447` bytes / `83.3 MB`)
+   - **SHA-256**: `8B2BFE7E69AF91D6CFC64E78EE3E35CD45C9D7BA73BF889EE013B397985EFD25`
 2. Note: The release APK is currently signed with debug keys for testing/distribution (release keystore signing is not configured in `build.gradle.kts`).
 3. On Android, open the downloaded APK and allow installation from your browser/file manager when prompted, or install via ADB:
    ```powershell
-   adb install -r AgriVision-AI-v2.0.0.apk
+   adb install -r AgriVision-AI-v3.0.0.apk
    ```
 
 ---
@@ -89,6 +95,13 @@ flutter build apk --debug
 flutter build apk --release
 ```
 
+### Python Backend API & Tests
+```powershell
+cd agrivision-ai/backend
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\uvicorn.exe app.main:app --host 0.0.0.0 --port 8000
+```
+
 ### Python AI Environment
 ```powershell
 cd agrivision-ai/ai_engine
@@ -98,10 +111,11 @@ cd agrivision-ai/ai_engine
 
 ---
 
-## 6. Testing Results Summary (`v2.0.0+2`)
+## 6. Testing Results Summary (`v3.0.0+3`)
 
 - **`flutter analyze`**: `No issues found!`
-- **`flutter test`**: **`28 / 28` passed** (end-to-end 3-tab user journey, `320×568` small-screen & `412×915` normal-screen overflow check across EN/TA/HI/TE, locale & screening history persistence, delete confirmations, isolate preprocessing, full 4-language offline KB & chemical safety, cost calculation & storage, uncertainty fallback)
+- **`flutter test`**: **`37 / 37` passed** (end-to-end 5-tab workflow, online ↔ offline transitions, `ControlledCacheStore` expiry/corruption/LRU/isolation, `SyncCoordinator` dedup/backoff/cancel/queue, Open-Meteo weather & AGMARKNET market repos, `320×568` & `412×915` overflow checks across EN/TA/HI/TE, locale & history persistence, delete confirmations, isolate preprocessing, full 4-language offline KB & chemical safety, cost calculation & storage, uncertainty fallback)
+- **Backend `pytest`**: **`5 / 5` passed** (health, KB sync + chemical safety gate, `provider_unconfigured` fallback without fake data, negative price validation, Open-Meteo advisories & timeout fallback, rate limiting)
 - **Model Parity (TFLite FP16 vs PyTorch on `n = 2,797` test images)**: `99.96%` agreement, `94.53%` test accuracy, `0.9178` macro F1.
 - **Physical Android Handset Testing**: Pending (no physical phone connected via ADB during verification).
 

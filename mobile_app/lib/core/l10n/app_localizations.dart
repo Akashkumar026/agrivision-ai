@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../features/diagnosis/data/image_preprocessor.dart';
 import '../../features/diagnosis/domain/crop_type.dart';
 import '../../features/diagnosis/domain/prediction_result.dart';
+import '../../features/weather/domain/weather_models.dart';
 
 /// Complete UI localization for English (en), Tamil (ta), Hindi (hi), and Telugu (te).
 class AppLocalizations {
@@ -134,6 +135,37 @@ class AppLocalizations {
       'ms': '${r.inferenceMs}',
       'margin': (r.withinCropMargin * 100).toStringAsFixed(1),
     });
+  }
+
+  String advisoryTitle(AdvisoryCode code) {
+    switch (code) {
+      case AdvisoryCode.highHumidityScouting:
+        return t('adv_high_humidity_title');
+      case AdvisoryCode.rainfallSprayDelay:
+        return t('adv_rain_title');
+      case AdvisoryCode.highWindCaution:
+        return t('adv_wind_title');
+      case AdvisoryCode.heatIrrigationStress:
+        return t('adv_heat_title');
+      case AdvisoryCode.moderateConditions:
+        return t('adv_moderate_title');
+    }
+  }
+
+  String advisoryBody(WeatherAdvisoryNote note) {
+    final val = (note.metricValue ?? 0).toStringAsFixed(1);
+    switch (note.code) {
+      case AdvisoryCode.highHumidityScouting:
+        return tArgs('adv_high_humidity_body', {'val': val});
+      case AdvisoryCode.rainfallSprayDelay:
+        return tArgs('adv_rain_body', {'val': val});
+      case AdvisoryCode.highWindCaution:
+        return tArgs('adv_wind_body', {'val': val});
+      case AdvisoryCode.heatIrrigationStress:
+        return tArgs('adv_heat_body', {'val': val});
+      case AdvisoryCode.moderateConditions:
+        return t('adv_moderate_body');
+    }
   }
 
   static String languageDisplayName(String code) {
@@ -333,6 +365,91 @@ class AppLocalizations {
       'cls_tomato_healthy': 'Healthy',
       'cls_tomato_late_blight': 'Late Blight',
       'cls_tomato_septoria_leaf_spot': 'Septoria Leaf Spot',
+      'nav_home': 'Home',
+      'nav_records': 'My Records',
+      'status_online': 'ONLINE',
+      'status_checking': 'SYNCING',
+      'last_sync_label': 'Last sync',
+      'last_sync_never': 'Bundled offline baseline (not synced)',
+      'sync_refresh_btn': 'Sync Updates',
+      'sync_in_progress': 'Synchronizing verified online data...',
+      'sync_queued_msg': 'Offline sync queued for connection recovery.',
+      'model_status_label': 'On-device AI model',
+      'model_status_ready_short': 'Ready (24 classes)',
+      'model_status_loading_short': 'Loading...',
+      'model_status_error_short': 'Unavailable',
+      'home_welcome_title': 'AgriVision AI Dashboard',
+      'home_welcome_subtitle':
+          'Offline-first crop screening, farmer education, cost calculation, and saved farm records.',
+      'home_card_detect': 'Detect Crop Disease',
+      'home_card_detect_desc': 'On-device leaf screening across 5 supported crops',
+      'home_card_guide': 'Farmer Assistance',
+      'home_card_guide_desc': 'Verified symptoms, prevention & safe management',
+      'home_card_cost': 'Crop Cost Estimator',
+      'home_card_cost_desc': 'Per-acre & per-plant INR budgeting + market refs',
+      'home_card_records': 'My Records',
+      'home_card_records_desc': 'Saved leaf screenings and cost estimates offline',
+      'wx_title': 'Weather & Crop Advisory',
+      'wx_region_label': 'Region',
+      'wx_temp': 'Temp',
+      'wx_humidity': 'Humidity',
+      'wx_precip': 'Rain',
+      'wx_wind': 'Wind',
+      'wx_soil_temp': 'Soil 0cm',
+      'wx_expired_banner':
+          'Cached weather snapshot is expired. Connect online to refresh.',
+      'wx_cached_label': 'Cached snapshot',
+      'wx_live_label': 'Updated online',
+      'wx_offline_unavailable':
+          'Weather forecast unavailable offline without a prior cached snapshot.',
+      'wx_source_label': 'Source',
+      'adv_high_humidity_title': 'High Humidity — Increase Field Scouting',
+      'adv_high_humidity_body':
+          'Relative humidity is elevated ({val}%). Inspect lower leaves for early fungal or blight spots.',
+      'adv_rain_title': 'Active Rain — Avoid Foliar Spraying',
+      'adv_rain_body':
+          'Observed rainfall is {val} mm. Avoid spraying in wet foliage to prevent wash-off or bacterial spread.',
+      'adv_wind_title': 'Windy Conditions — Drift Risk',
+      'adv_wind_body':
+          'Wind speed is {val} km/h. Wait for calmer wind before any foliar application.',
+      'adv_heat_title': 'High Temperature — Monitor Soil Moisture',
+      'adv_heat_body':
+          'Temperature is {val} °C. Irrigate during cool morning or evening hours.',
+      'adv_moderate_title': 'Moderate Field Conditions',
+      'adv_moderate_body':
+          'No acute rain or wind restrictions observed. Continue routine crop scouting.',
+      'kb_refresh_btn': 'Refresh Guide',
+      'kb_provenance_bundled': 'Bundled offline baseline',
+      'kb_provenance_synced': 'Updated online',
+      'kb_provenance_cached': 'Cached online update',
+      'kb_updated_toast': 'Knowledge base synchronized.',
+      'kb_queued_toast': 'Offline: knowledge check queued for reconnect.',
+      'kb_clear_cache_btn': 'Clear Cache',
+      'kb_cache_cleared_toast': 'Online cache cleared (saved user records kept intact).',
+      'mkt_title': 'AGMARKNET Reference Prices (Optional)',
+      'mkt_disclaimer':
+          'Reference wholesale commodity prices only (INR/Quintal). Never mixed into or substituted for your cultivation input costs.',
+      'mkt_refresh_btn': 'Refresh Prices',
+      'mkt_unconfigured':
+          'AGMARKNET proxy API key not configured on backend. Continue entering your local mandi rate.',
+      'mkt_offline': 'Offline: live market prices require internet connectivity.',
+      'mkt_expired':
+          'Previous market price cache expired (>30 min). Connect online to refresh.',
+      'mkt_unavailable': 'Live market service temporarily unavailable.',
+      'mkt_modal_price': 'Modal',
+      'mkt_range_price': 'Range',
+      'mkt_arrival_date': 'Reported',
+      'rec_title': 'My Saved Farm Records',
+      'rec_subtitle':
+          'Stored locally offline and protected from online cache cleanup.',
+      'rec_filter_all': 'All',
+      'rec_filter_screenings': 'Screenings',
+      'rec_filter_costs': 'Cost Estimates',
+      'rec_empty_all': 'No saved screenings or cost estimates yet.',
+      'rec_experimental_note':
+          'Experimental close-up model record — verify with an expert.',
+      'diag_saved_badge': 'Screening saved to My Records.',
+      'diag_view_records_btn': 'View in My Records',
     },
     'ta': {
       'app_name': 'அக்ரிவிஷன் AI',
@@ -519,6 +636,91 @@ class AppLocalizations {
       'cls_tomato_healthy': 'ஆரோக்கியமானது',
       'cls_tomato_late_blight': 'பின்பருவக் கருகல்',
       'cls_tomato_septoria_leaf_spot': 'செப்டோரியா இலைப் புள்ளி',
+      'nav_home': 'முகப்பு',
+      'nav_records': 'என் பதிவுகள்',
+      'status_online': 'ஆன்லைன்',
+      'status_checking': 'ஒத்திசைவு',
+      'last_sync_label': 'கடைசி ஒத்திசைவு',
+      'last_sync_never': 'ஆஃப்லைன் அடிப்படை (இன்னும் ஒத்திசைக்கவில்லை)',
+      'sync_refresh_btn': 'புதுப்பி',
+      'sync_in_progress': 'சரிபார்க்கப்பட்ட ஆன்லைன் தகவல்கள் ஏற்றப்படுகின்றன...',
+      'sync_queued_msg': 'இணையம் திரும்பியதும் ஒத்திசைக்கப் பட்டியலிடப்பட்டது.',
+      'model_status_label': 'சாதன AI மாதிரி',
+      'model_status_ready_short': 'தயார் (24 வகைகள்)',
+      'model_status_loading_short': 'ஏற்றப்படுகிறது...',
+      'model_status_error_short': 'கிடைக்கவில்லை',
+      'home_welcome_title': 'அக்ரிவிஷன் AI முகப்பு',
+      'home_welcome_subtitle':
+          'ஆஃப்லைன் இலை சோதனை, உழவர் வழிகாட்டி, செலவு மதிப்பீடு மற்றும் என் பதிவுகள்.',
+      'home_card_detect': 'இலை நோய் சோதனை',
+      'home_card_detect_desc': '5 பயிர்களுக்கான சாதன வழி இலைப் பரிசோதனை',
+      'home_card_guide': 'உழவர் வழிகாட்டி',
+      'home_card_guide_desc': 'அறிகுறிகள், தடுப்பு மற்றும் பாதுகாப்பான மேலாண்மை',
+      'home_card_cost': 'செலவு மதிப்பீட்டாளர்',
+      'home_card_cost_desc': 'ஏக்கர் / செடி வாரியான ₹ பட்ஜெட் மற்றும் சந்தை குறிப்பு',
+      'home_card_records': 'என் பதிவுகள்',
+      'home_card_records_desc': 'சேமித்த சோதனைகள் மற்றும் செலவு மதிப்பீடுகள்',
+      'wx_title': 'வானிலை & பயிர் ஆலோசனை',
+      'wx_region_label': 'பகுதி',
+      'wx_temp': 'வெப்பம்',
+      'wx_humidity': 'ஈரப்பதம்',
+      'wx_precip': 'மழை',
+      'wx_wind': 'காற்று',
+      'wx_soil_temp': 'மண் வெப்பம்',
+      'wx_expired_banner':
+          'சேமித்த வானிலை தகவல் பழையதாகிவிட்டது. புதுப்பிக்க இணையத்துடன் இணைக்கவும்.',
+      'wx_cached_label': 'சேமித்த தகவல்',
+      'wx_live_label': 'ஆன்லைனில் புதுப்பிக்கப்பட்டது',
+      'wx_offline_unavailable':
+          'முந்தைய வானிலை சேமிப்பு இல்லாமல் ஆஃப்லைனில் கிடைக்காது.',
+      'wx_source_label': 'மூலம்',
+      'adv_high_humidity_title': 'அதிக ஈரப்பதம் — வயல் கண்காணிப்பை அதிகரிக்கவும்',
+      'adv_high_humidity_body':
+          'காற்றின் ஈரப்பதம் அதிகமாக ({val}%) உள்ளது. கீழ் இலைகளில் ஆரம்பப் பூஞ்சைப் புள்ளிகளைக் கண்காணிக்கவும்.',
+      'adv_rain_title': 'மழை — இலைத் தெளிப்பைத் தவிர்க்கவும்',
+      'adv_rain_body':
+          'மழையளவு {val} மி.மீ. ஈரமான இலைகளில் தெளிப்பதைத் தவிர்க்கவும்.',
+      'adv_wind_title': 'அதிக காற்று — தெளிப்பு சிதறல் அபாயம்',
+      'adv_wind_body':
+          'காற்றின் வேகம் {val} கி.மீ/மணி. காற்று குறையும் வரை தெளிப்பதை ஒத்திவைக்கவும்.',
+      'adv_heat_title': 'அதிக வெப்பம் — ஈரப்பதத்தைக் கண்காணிக்கவும்',
+      'adv_heat_body':
+          'வெப்பநிலை {val} °C. காலை அல்லது மாலை குளிர்ந்த நேரத்தில் பாசனம் செய்யவும்.',
+      'adv_moderate_title': 'மிதமான வயல் சூழல்',
+      'adv_moderate_body':
+          'தீவிர மழை அல்லது காற்றுத் தடை இல்லை. வழக்கமான பயிர் கண்காணிப்பைத் தொடரவும்.',
+      'kb_refresh_btn': 'வழிகாட்டியைப் புதுப்பி',
+      'kb_provenance_bundled': 'உள்ளமைக்கப்பட்ட ஆஃப்லைன் தகவல்',
+      'kb_provenance_synced': 'ஆன்லைனில் புதுப்பிக்கப்பட்டது',
+      'kb_provenance_cached': 'சேமிக்கப்பட்ட ஆன்லைன் புதுப்பிப்பு',
+      'kb_updated_toast': 'உழவர் வழிகாட்டி ஒத்திசைக்கப்பட்டது.',
+      'kb_queued_toast': 'ஆஃப்லைன்: இணையம் வந்ததும் ஒத்திசைக்கப்படும்.',
+      'kb_clear_cache_btn': 'தற்காலிக சேமிப்பை நீக்கு',
+      'kb_cache_cleared_toast': 'ஆன்லைன் தற்காலிக சேமிப்பு நீக்கப்பட்டது (பயனர் பதிவுகள் பாதுகாப்பாக உள்ளன).',
+      'mkt_title': 'AGMARKNET சந்தை விலை குறிப்பு (விருப்பம்)',
+      'mkt_disclaimer':
+          'மொத்த விற்பனை சந்தை விலை குறிப்பு மட்டுமே (₹/குவிண்டால்). உங்கள் சாகுபடி செலவுகளில் மாற்றப்படாது.',
+      'mkt_refresh_btn': 'விலையைப் புதுப்பி',
+      'mkt_unconfigured':
+          'சர்வர் API விசை அமைக்கப்படவில்லை. உங்கள் உள்ளூர் சந்தை விலையை உள்ளிடவும்.',
+      'mkt_offline': 'ஆஃப்லைன்: நேரடி சந்தை விலைக்கு இணையம் தேவை.',
+      'mkt_expired':
+          'முந்தைய சந்தை விலை சேமிப்பு காலாவதியானது (>30 நிமிடம்). புதுப்பிக்க இணைக்கவும்.',
+      'mkt_unavailable': 'நேரடி சந்தை சேவை தற்காலிகமாகக் கிடைக்கவில்லை.',
+      'mkt_modal_price': 'சராசரி',
+      'mkt_range_price': 'வரம்பு',
+      'mkt_arrival_date': 'அறிக்கை தேதி',
+      'rec_title': 'என் சேமித்த வயல் பதிவுகள்',
+      'rec_subtitle':
+          'ஆஃப்லைனில் பாதுகாப்பாகச் சேமிக்கப்பட்டது; தற்காலிக சேமிப்பு நீக்கத்தால் அழியாது.',
+      'rec_filter_all': 'அனைத்தும்',
+      'rec_filter_screenings': 'சோதனைகள்',
+      'rec_filter_costs': 'செலவுகள்',
+      'rec_empty_all': 'சேமிக்கப்பட்ட சோதனைகள் அல்லது செலவு மதிப்பீடுகள் இல்லை.',
+      'rec_experimental_note':
+          'சோதனை மாதிரிப் பதிவு — வேளாண் நிபுணரிடம் சரிபார்க்கவும்.',
+      'diag_saved_badge': 'சோதனை என் பதிவுகளில் சேமிக்கப்பட்டது.',
+      'diag_view_records_btn': 'என் பதிவுகளில் காண்க',
     },
     'hi': {
       'app_name': 'एग्रीविजन AI',
@@ -703,6 +905,91 @@ class AppLocalizations {
       'cls_tomato_healthy': 'स्वस्थ',
       'cls_tomato_late_blight': 'पछेती झुलसा',
       'cls_tomato_septoria_leaf_spot': 'सेप्टोरिया पर्ण धब्बा',
+      'nav_home': 'होम',
+      'nav_records': 'मेरे रिकॉर्ड',
+      'status_online': 'ऑनलाइन',
+      'status_checking': 'सिंक',
+      'last_sync_label': 'अंतिम सिंक',
+      'last_sync_never': 'ऑफ़लाइन बेसलाइन (सिंक नहीं हुआ)',
+      'sync_refresh_btn': 'अपडेट सिंक करें',
+      'sync_in_progress': 'सत्यापित ऑनलाइन डेटा सिंक हो रहा है...',
+      'sync_queued_msg': 'कनेक्शन लौटने पर ऑफ़लाइन सिंक कतारबद्ध।',
+      'model_status_label': 'ऑन-डिवाइस AI मॉडल',
+      'model_status_ready_short': 'तैयार (24 वर्ग)',
+      'model_status_loading_short': 'लोड हो रहा है...',
+      'model_status_error_short': 'उपलब्ध नहीं',
+      'home_welcome_title': 'एग्रीविजन AI डैशबोर्ड',
+      'home_welcome_subtitle':
+          'ऑफ़लाइन पत्ती जांच, किसान सहायता, लागत अनुमान और सहेजे गए खेत रिकॉर्ड।',
+      'home_card_detect': 'फसल रोग पहचान',
+      'home_card_detect_desc': '5 फसलों के लिए ऑन-डिवाइस पत्ती जांच',
+      'home_card_guide': 'किसान सहायता',
+      'home_card_guide_desc': 'सत्यापित लक्षण, रोकथाम और सुरक्षित प्रबंधन',
+      'home_card_cost': 'लागत अनुमानक',
+      'home_card_cost_desc': 'प्रति एकड़ / प्रति पौधा ₹ बजट और मंडी संदर्भ',
+      'home_card_records': 'मेरे रिकॉर्ड',
+      'home_card_records_desc': 'सहेजी गई जांच और लागत अनुमान ऑफ़लाइन',
+      'wx_title': 'मौसम और फसल सलाह',
+      'wx_region_label': 'क्षेत्र',
+      'wx_temp': 'तापमान',
+      'wx_humidity': 'नमी',
+      'wx_precip': 'वर्षा',
+      'wx_wind': 'हवा',
+      'wx_soil_temp': 'मृदा 0cm',
+      'wx_expired_banner':
+          'सहेजा गया मौसम डेटा पुराना हो चुका है। ताज़ा डेटा के लिए ऑनलाइन जुड़ें।',
+      'wx_cached_label': 'कैश्ड डेटा',
+      'wx_live_label': 'ऑनलाइन अपडेटेड',
+      'wx_offline_unavailable':
+          'बिना पूर्व कैश के ऑफ़लाइन मौसम पूर्वानुमान उपलब्ध नहीं है।',
+      'wx_source_label': 'स्रोत',
+      'adv_high_humidity_title': 'अधिक नमी — खेत की निगरानी बढ़ाएं',
+      'adv_high_humidity_body':
+          'नमी ({val}%) अधिक है। शुरुआती फफूंद धब्बों के लिए निचली पत्तियों की जांच करें।',
+      'adv_rain_title': 'वर्षा — पत्तियों पर छिड़काव टालें',
+      'adv_rain_body':
+          'वर्षा {val} मिमी दर्ज हुई है। गीली पत्तियों पर छिड़काव से बचें।',
+      'adv_wind_title': 'तेज़ हवा — छिड़काव बहाव जोखिम',
+      'adv_wind_body':
+          'हवा की गति {val} किमी/घंटा है। शांत मौसम तक छिड़काव रोकें।',
+      'adv_heat_title': 'उच्च तापमान — मिट्टी की नमी जांचें',
+      'adv_heat_body':
+          'तापमान {val} °C है। सुबह या शाम के ठंडे समय में सिंचाई करें।',
+      'adv_moderate_title': 'सामान्य खेत मौसम',
+      'adv_moderate_body':
+          'वर्षा या तेज़ हवा की कोई बाधा नहीं है। नियमित फसल निगरानी जारी रखें।',
+      'kb_refresh_btn': 'गाइड रिफ्रेश करें',
+      'kb_provenance_bundled': 'बंडल्ड ऑफ़लाइन बेसलाइन',
+      'kb_provenance_synced': 'ऑनलाइन अपडेट किया गया',
+      'kb_provenance_cached': 'कैश्ड ऑनलाइन अपडेट',
+      'kb_updated_toast': 'ज्ञान भंडार सिंक हो गया।',
+      'kb_queued_toast': 'ऑफ़लाइन: इंटरनेट आने पर सिंक किया जाएगा।',
+      'kb_clear_cache_btn': 'कैश साफ करें',
+      'kb_cache_cleared_toast': 'ऑनलाइन कैश साफ किया गया (उपयोगकर्ता रिकॉर्ड सुरक्षित हैं)।',
+      'mkt_title': 'AGMARKNET मंडी भाव संदर्भ (वैकल्पिक)',
+      'mkt_disclaimer':
+          'केवल थोक मंडी बिक्री संदर्भ भाव (₹/क्विंटल)। आपकी खेती की लागत में स्वचालित रूप से नहीं जोड़ा जाता।',
+      'mkt_refresh_btn': 'भाव रिफ्रेश करें',
+      'mkt_unconfigured':
+          'बैकएंड पर AGMARKNET API कुंजी कॉन्फ़िगर नहीं है। अपनी स्थानीय दर दर्ज करें।',
+      'mkt_offline': 'ऑफ़लाइन: लाइव मंडी भाव के लिए इंटरनेट आवश्यक है।',
+      'mkt_expired':
+          'पिछला मंडी भाव कैश समाप्त (>30 मिनट)। ताज़ा करने के लिए ऑनलाइन जुड़ें।',
+      'mkt_unavailable': 'मंडी भाव सेवा अस्थायी रूप से अनुपलब्ध है।',
+      'mkt_modal_price': 'मॉडल भाव',
+      'mkt_range_price': 'सीमा',
+      'mkt_arrival_date': 'रिपोर्ट तिथि',
+      'rec_title': 'मेरे सहेजे गए खेत रिकॉर्ड',
+      'rec_subtitle':
+          'ऑफ़लाइन स्थानीय रूप से सुरक्षित; ऑनलाइन कैश सफाई से प्रभावित नहीं होता।',
+      'rec_filter_all': 'सभी',
+      'rec_filter_screenings': 'जांच',
+      'rec_filter_costs': 'लागत अनुमान',
+      'rec_empty_all': 'अभी कोई सहेजी गई जांच या लागत अनुमान नहीं है।',
+      'rec_experimental_note':
+          'प्रयोगात्मक क्लोज़-अप मॉडल रिकॉर्ड — कृषि विशेषज्ञ से सत्यापित करें।',
+      'diag_saved_badge': 'जांच मेरे रिकॉर्ड में सहेजी गई।',
+      'diag_view_records_btn': 'मेरे रिकॉर्ड में देखें',
     },
     'te': {
       'app_name': 'అగ్రివిజన్ AI',
@@ -889,6 +1176,91 @@ class AppLocalizations {
       'cls_tomato_healthy': 'ఆరోగ్యకరమైనది',
       'cls_tomato_late_blight': 'ఆలస్య మాడు తెగులు',
       'cls_tomato_septoria_leaf_spot': 'సెప్టోరియా ఆకు మచ్చ',
+      'nav_home': 'హోమ్',
+      'nav_records': 'నా రికార్డులు',
+      'status_online': 'ఆన్‌లైన్',
+      'status_checking': 'సింక్',
+      'last_sync_label': 'చివరి సింక్',
+      'last_sync_never': 'ఆఫ్‌లైన్ ఆధారం (ఇంకా సింక్ కాలేదు)',
+      'sync_refresh_btn': 'అప్‌డేట్ సింక్',
+      'sync_in_progress': 'ధృవీకరించబడిన ఆన్‌లైన్ సమాచారం సింక్ అవుతోంది...',
+      'sync_queued_msg': 'నెట్‌వర్క్ వచ్చిన తర్వాత సింక్ క్యూలో ఉంది.',
+      'model_status_label': 'పరికర AI మోడల్',
+      'model_status_ready_short': 'సిద్ధం (24 తరగతులు)',
+      'model_status_loading_short': 'లోడ్ అవుతోంది...',
+      'model_status_error_short': 'అందుబాటులో లేదు',
+      'home_welcome_title': 'అగ్రివిజన్ AI డ్యాష్‌బోర్డ్',
+      'home_welcome_subtitle':
+          'ఆఫ్‌లైన్ ఆకు పరీక్ష, రైతు సహాయం, ఖర్చు అంచనా మరియు సేవ్ చేసిన రికార్డులు.',
+      'home_card_detect': 'పంట తెగులు గుర్తింపు',
+      'home_card_detect_desc': '5 పంటల కోసం పరికరంలోనే ఆకు పరీక్ష',
+      'home_card_guide': 'రైతు సహాయం',
+      'home_card_guide_desc': 'ధృవీకరించిన లక్షణాలు, నివారణ & సురక్షిత యాజమాన్యం',
+      'home_card_cost': 'పంట ఖర్చు అంచనా',
+      'home_card_cost_desc': 'ఎకరా / మొక్క వారీ ₹ బడ్జెట్ మరియు మార్కెట్ సూచన',
+      'home_card_records': 'నా రికార్డులు',
+      'home_card_records_desc': 'సేవ్ చేసిన ఆకు పరీక్షలు & ఖర్చు అంచనాలు',
+      'wx_title': 'వాతావరణం & పంట సలహా',
+      'wx_region_label': 'ప్రాంతం',
+      'wx_temp': 'ఉష్ణోగ్రత',
+      'wx_humidity': 'తేమ',
+      'wx_precip': 'వర్షం',
+      'wx_wind': 'గాలి',
+      'wx_soil_temp': 'నేల 0cm',
+      'wx_expired_banner':
+          'సేవ్ చేసిన వాతావరణ సమాచారం గడువు ముగిసింది. రిఫ్రెష్ చేయడానికి ఆన్‌లైన్ అవ్వండి.',
+      'wx_cached_label': 'క్యాష్ చేసిన సమాచారం',
+      'wx_live_label': 'ఆన్‌లైన్ అప్‌డేట్',
+      'wx_offline_unavailable':
+          'ముందుగా క్యాష్ లేకుండా ఆఫ్‌లైన్‌లో వాతావరణ సమాచారం అందుబాటులో లేదు.',
+      'wx_source_label': 'మూలం',
+      'adv_high_humidity_title': 'అధిక తేమ — పొలం పరిశీలన పెంచండి',
+      'adv_high_humidity_body':
+          'గాలిలో తేమ ఎక్కువగా ({val}%) ఉంది. కింది ఆకులపై తొలి శిలీంధ్ర మచ్చలను గమనించండి.',
+      'adv_rain_title': 'వర్షం — ఆకు పిచికారీ వాయిదా వేయండి',
+      'adv_rain_body':
+          'వర్షపాతం {val} మి.మీ నమోదైంది. తడి ఆకులపై పిచికారీ చేయవద్దు.',
+      'adv_wind_title': 'ఎక్కువ గాలి — పిచికారీ చెదరే ప్రమాదం',
+      'adv_wind_body':
+          'గాలి వేగం {val} కి.మీ/గం. గాలి తగ్గే వరకు పిచికారీ ఆపండి.',
+      'adv_heat_title': 'అధిక వేడి — నేల తేమను గమనించండి',
+      'adv_heat_body':
+          'ఉష్ణోగ్రత {val} °C. ఉదయం లేదా సాయంత్రం చల్లని వేళల్లో నీరు పెట్టండి.',
+      'adv_moderate_title': 'సాధారణ పొలం వాతావరణం',
+      'adv_moderate_body':
+          'వర్షం లేదా గాలి అడ్డంకులు లేవు. సాధారణ పంట పరిశీలన కొనసాగించండి.',
+      'kb_refresh_btn': 'గైడ్ రిఫ్రెష్',
+      'kb_provenance_bundled': 'బండిల్డ్ ఆఫ్‌లైన్ ఆధారం',
+      'kb_provenance_synced': 'ఆన్‌లైన్‌లో అప్‌డేట్ అయింది',
+      'kb_provenance_cached': 'క్యాష్ ఆన్‌లైన్ అప్‌డేట్',
+      'kb_updated_toast': 'విజ్ఞాన సమాచారం సింక్ చేయబడింది.',
+      'kb_queued_toast': 'ఆఫ్‌లైన్: ఇంటర్నెట్ వచ్చాక సింక్ చేయబడుతుంది.',
+      'kb_clear_cache_btn': 'క్యాష్ క్లియర్',
+      'kb_cache_cleared_toast': 'ఆన్‌లైన్ క్యాష్ క్లియర్ అయింది (వినియోగదారు రికార్డులు సురక్షితంగా ఉన్నాయి).',
+      'mkt_title': 'AGMARKNET మార్కెట్ ధరల సూచన (ఐచ్ఛికం)',
+      'mkt_disclaimer':
+          'హోల్‌సేల్ పంట విక్రయ సూచన ధరలు మాత్రమే (₹/క్వింటాల్). మీ సాగు ఖర్చులలో కలపబడవు.',
+      'mkt_refresh_btn': 'ధరలు రిఫ్రెష్',
+      'mkt_unconfigured':
+          'బ్యాకెండ్‌లో AGMARKNET API కీ సెటప్ కాలేదు. మీ స్థానిక ధరను నమోదు చేయండి.',
+      'mkt_offline': 'ఆఫ్‌లైన్: లైవ్ మార్కెట్ ధరల కోసం ఇంటర్నెట్ అవసరం.',
+      'mkt_expired':
+          'మునుపటి మార్కెట్ ధర క్యాష్ గడువు ముగిసింది (>30 నిమి). రిఫ్రెష్ చేయడానికి ఆన్‌లైన్ అవ్వండి.',
+      'mkt_unavailable': 'మార్కెట్ ధరల సేవ తాత్కాలికంగా అందుబాటులో లేదు.',
+      'mkt_modal_price': 'మోడల్ ధర',
+      'mkt_range_price': 'శ్రేణి',
+      'mkt_arrival_date': 'నివేదిక తేదీ',
+      'rec_title': 'నా సేవ్ చేసిన పొలం రికార్డులు',
+      'rec_subtitle':
+          'ఆఫ్‌లైన్‌లో సురక్షితంగా సేవ్ చేయబడింది; ఆన్‌లైన్ క్యాష్ క్లియరెన్స్ వల్ల చెరిగిపోదు.',
+      'rec_filter_all': 'అన్నీ',
+      'rec_filter_screenings': 'పరీక్షలు',
+      'rec_filter_costs': 'ఖర్చు అంచనాలు',
+      'rec_empty_all': 'ఇంకా సేవ్ చేసిన పరీక్షలు లేదా ఖర్చు అంచనాలు లేవు.',
+      'rec_experimental_note':
+          'ప్రయోగాత్మక క్లోజ్-అప్ మోడల్ రికార్డు — నిపుణుడితో నిర్ధారించుకోండి.',
+      'diag_saved_badge': 'పరీక్ష నా రికార్డులలో సేవ్ చేయబడింది.',
+      'diag_view_records_btn': 'నా రికార్డులలో చూడండి',
     },
   };
 }

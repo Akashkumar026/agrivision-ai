@@ -88,7 +88,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 1. Leaf Screening tab visible
+    // 0. Launches on Home Dashboard with all 4 core workflow tiles
+    expect(find.text('AgriVision AI Dashboard'), findsOneWidget);
+    expect(find.byKey(const Key('home_card_detect')), findsOneWidget);
+    expect(find.byKey(const Key('home_card_guide')), findsOneWidget);
+    expect(find.byKey(const Key('home_card_cost')), findsOneWidget);
+    expect(find.byKey(const Key('home_card_records')), findsOneWidget);
+
+    // 1. Navigate from Home Dashboard card -> Leaf Screening
+    await tester.tap(find.byKey(const Key('home_card_detect')));
+    await tester.pumpAndSettle();
     expect(find.text('1. Select Crop (User-Provided)'), findsOneWidget);
 
     // 2. Navigate to Farmer Guide tab and verify all 5 crops
@@ -151,9 +160,16 @@ void main() {
     await tester.tap(find.text('Compare Selected (2)'));
     await tester.pumpAndSettle();
     expect(find.text('Estimate Comparison'), findsOneWidget);
+
+    // Navigate to My Records and confirm both saved estimates appear centrally
+    await tester.tap(find.text('My Records'));
+    await tester.pumpAndSettle();
+    expect(find.text('My Saved Farm Records'), findsOneWidget);
+    expect(find.textContaining('₹8,000.00'), findsWidgets);
+    expect(find.textContaining('₹2,000.00'), findsWidgets);
   });
 
-  testWidgets('Small-screen (320x568) and normal (412x915) layouts render cleanly across EN, TA, HI, TE with locale persistence', (
+  testWidgets('Small-screen (320x568) and normal (412x915) 5-tab layouts render cleanly across EN, TA, HI, TE with locale persistence', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -178,13 +194,17 @@ void main() {
         expect(tester.takeException(), isNull);
 
         final l10n = AppLocalizations(loc);
-        await tester.tap(find.text(l10n.t('nav_assistance')));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-
-        await tester.tap(find.text(l10n.t('nav_cost')));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
+        for (final navKey in [
+          'nav_screening',
+          'nav_assistance',
+          'nav_cost',
+          'nav_records',
+          'nav_home',
+        ]) {
+          await tester.tap(find.text(l10n.t(navKey)));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
       }
     }
 

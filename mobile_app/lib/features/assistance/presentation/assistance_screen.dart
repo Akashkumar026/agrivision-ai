@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/cache/controlled_cache_store.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../diagnosis/domain/crop_type.dart';
+import '../data/hybrid_knowledge_repository.dart';
 import '../data/knowledge_base_repository.dart';
 import '../domain/knowledge_models.dart';
 
@@ -13,11 +15,13 @@ class FarmerAssistanceScreen extends StatefulWidget {
     required this.selectedCrop,
     required this.onCropChanged,
     this.repository,
+    this.cacheStore,
   });
 
   final CropType selectedCrop;
   final ValueChanged<CropType> onCropChanged;
   final KnowledgeBaseRepository? repository;
+  final ControlledCacheStore? cacheStore;
 
   @override
   State<FarmerAssistanceScreen> createState() => _FarmerAssistanceScreenState();
@@ -28,6 +32,7 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
   KnowledgeBaseData? _data;
   String? _error;
   bool _loading = true;
+  bool _refreshing = false;
   String? _expandedDiseaseId;
 
   @override
@@ -56,6 +61,44 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
         _loading = false;
       });
     }
+  }
+
+  Future<void> _refreshOnline(AppLocalizations l10n) async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+    try {
+      if (_repo is HybridKnowledgeBaseRepository) {
+        final res = await _repo.refresh(forceRefresh: true);
+        if (!mounted) return;
+        setState(() {
+          _data = res.data;
+          _refreshing = false;
+        });
+        final msg = res.updatedFromNetwork
+            ? l10n.t('kb_updated_toast')
+            : res.queuedForReconnect
+                ? l10n.t('kb_queued_toast')
+                : (res.errorMessage ?? l10n.t('kb_provenance_bundled'));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(msg)),
+        );
+      } else {
+        await _loadData();
+        if (mounted) setState(() => _refreshing = false);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
+
+  Future<void> _clearOnlineCache(AppLocalizations l10n) async {
+    final store = widget.cacheStore ?? ControlledCacheStore();
+    await store.clearCacheOnly();
+    await _loadData();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.t('kb_cache_cleared_toast'))),
+    );
   }
 
   void _showExpertDialog(BuildContext context, AppLocalizations l10n) {
@@ -125,6 +168,8 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeaderBanner(l10n),
+          const SizedBox(height: 10),
+          _buildProvenanceCard(l10n, data),
           if (l10n.langCode != 'en') ...[
             const SizedBox(height: 10),
             _buildTranslationNotice(l10n),
@@ -213,6 +258,67 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildProvenanceCard(AppLocalizations l10n, KnowledgeBaseData data) {
+    final p = data.provenance;
+    final modeText = switch (p.mode) {
+      KbSourceMode.bundledBaseline => l10n.t('kb_provenance_bundled'),
+      KbSourceMode.onlineSynced => l10n.t('kb_provenance_synced'),
+      KbSourceMode.cachedSync => l10n.t('kb_provenance_cached'),
+    };
+    final retrievedStr = p.retrievedAt == null
+        ? p.sourceUpdatedAt
+        : '${p.sourceUpdatedAt} (${p.retrievedAt!.toLocal().toString().substring(0, 16)})';
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '$modeText • ${l10n.t('kb_last_reviewed')}: $retrievedStr',
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 12.5,
+                color: AppTheme.forestGreen,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${p.source} (${p.sourceUrl})',
+              style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('kb_refresh_button'),
+                  onPressed: _refreshing ? null : () => _refreshOnline(l10n),
+                  icon: _refreshing
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.sync, size: 16),
+                  label: Text(l10n.t('kb_refresh_btn')),
+                ),
+                TextButton.icon(
+                  key: const Key('kb_clear_cache_button'),
+                  onPressed: () => _clearOnlineCache(l10n),
+                  icon: const Icon(Icons.cleaning_services_outlined, size: 16),
+                  label: Text(l10n.t('kb_clear_cache_btn')),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

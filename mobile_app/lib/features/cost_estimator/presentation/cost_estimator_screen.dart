@@ -3,22 +3,28 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../diagnosis/domain/crop_type.dart';
+import '../../market/data/market_price_repository.dart';
+import '../../market/domain/market_models.dart';
 import '../data/cost_estimate_repository.dart';
 import '../domain/cost_calculator.dart';
 import '../domain/cost_models.dart';
 
-/// Offline Smart Agricultural Cost Estimation screen.
+/// Offline Smart Agricultural Cost Estimation screen with optional separated market references.
 class CostEstimatorScreen extends StatefulWidget {
   const CostEstimatorScreen({
     super.key,
     required this.selectedCrop,
     required this.onCropChanged,
     this.repository,
+    this.marketRepository,
+    this.onRecordsChanged,
   });
 
   final CropType selectedCrop;
   final ValueChanged<CropType> onCropChanged;
   final CostEstimateRepository? repository;
+  final MarketPriceRepository? marketRepository;
+  final Future<void> Function()? onRecordsChanged;
 
   @override
   State<CostEstimatorScreen> createState() => _CostEstimatorScreenState();
@@ -38,6 +44,8 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   final Set<String> _compareIds = {};
   CostComparisonResult? _comparison;
   bool _saving = false;
+  MarketPriceResult? _marketResult;
+  bool _loadingMarket = false;
 
   @override
   void initState() {
@@ -107,6 +115,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
     try {
       await _repo.save(res);
       await _loadSaved();
+      await widget.onRecordsChanged?.call();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.t('cost_saved_toast'))),
@@ -149,6 +158,26 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
       _comparison = null;
     }
     await _loadSaved();
+    await widget.onRecordsChanged?.call();
+  }
+
+  Future<void> _refreshMarketPrices() async {
+    final marketRepo = widget.marketRepository;
+    if (marketRepo == null || _loadingMarket) return;
+    setState(() => _loadingMarket = true);
+    try {
+      final res = await marketRepo.getReferencePrices(
+        widget.selectedCrop,
+        forceRefresh: true,
+      );
+      if (!mounted) return;
+      setState(() {
+        _marketResult = res;
+        _loadingMarket = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loadingMarket = false);
+    }
   }
 
   void _toggleCompare(String id) {
@@ -195,6 +224,10 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
           if (_currentResult != null) ...[
             const SizedBox(height: 14),
             _buildResultCard(l10n, _currentResult!),
+          ],
+          if (widget.marketRepository != null) ...[
+            const SizedBox(height: 16),
+            _buildMarketReferenceCard(l10n),
           ],
           const SizedBox(height: 16),
           _buildSavedSection(l10n),
@@ -590,6 +623,115 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
               '${l10n.t('cost_compare_diff')}: ${CostCalculator.formatInr(cmp.totalDifference)}',
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMarketReferenceCard(AppLocalizations l10n) {
+    final res = _marketResult;
+    String statusMessage;
+    if (res == null) {
+      statusMessage = l10n.t('mkt_disclaimer');
+    } else {
+      statusMessage = switch (res.status) {
+        MarketStatus.verified => '',
+        MarketStatus.expiredCache => l10n.t('mkt_expired'),
+        MarketStatus.providerUnconfigured => l10n.t('mkt_unconfigured'),
+        MarketStatus.offlineUnavailable => l10n.t('mkt_offline'),
+        MarketStatus.upstreamUnavailable => l10n.t('mkt_unavailable'),
+      };
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.storefront_outlined, color: AppTheme.forestGreen),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${l10n.t('mkt_title')} — ${l10n.cropName(widget.selectedCrop)}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.t('mkt_disclaimer'),
+              style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: const Key('mkt_refresh_button'),
+              onPressed: _loadingMarket ? null : _refreshMarketPrices,
+              icon: _loadingMarket
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh, size: 16),
+              label: Text(l10n.t('mkt_refresh_btn')),
+            ),
+            if (res != null && res.hasLivePrices) ...[
+              const SizedBox(height: 8),
+              ...res.items.take(3).map(
+                (q) => Container(
+                  margin: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppTheme.softSurface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppTheme.borderSubtle),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${q.market} (${q.district}, ${q.state})',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${q.commodity} • ${l10n.t('mkt_modal_price')}: ₹${q.modalPrice.toStringAsFixed(0)}/${q.unit.replaceAll('INR/', '')} '
+                        '(${l10n.t('mkt_range_price')}: ₹${q.minPrice.toStringAsFixed(0)}–₹${q.maxPrice.toStringAsFixed(0)})',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      Text(
+                        '${l10n.t('mkt_arrival_date')}: ${q.arrivalDate} • ${res.source}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ] else if (res != null && statusMessage.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                statusMessage,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.warningAmber,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -12,6 +12,7 @@ import '../data/image_preprocessor.dart';
 import '../data/screening_history_repository.dart';
 import '../domain/crop_type.dart';
 import '../domain/prediction_result.dart';
+import '../../home/presentation/home_screen.dart';
 
 typedef ImageBytesPicker = Future<Uint8List?> Function(ImageSource source);
 typedef CameraPermissionRequester = Future<bool> Function();
@@ -28,6 +29,9 @@ class DiagnosisScreen extends StatefulWidget {
     this.selectedCrop = CropType.tomato,
     this.onCropChanged,
     this.onOpenGeneralCropGuide,
+    this.onOpenMyRecords,
+    this.onRecordsChanged,
+    this.onModelStatusChanged,
   });
 
   final DiseaseClassifier? classifier;
@@ -37,6 +41,9 @@ class DiagnosisScreen extends StatefulWidget {
   final CropType selectedCrop;
   final ValueChanged<CropType>? onCropChanged;
   final ValueChanged<CropType>? onOpenGeneralCropGuide;
+  final VoidCallback? onOpenMyRecords;
+  final Future<void> Function()? onRecordsChanged;
+  final ValueChanged<ModelHealthState>? onModelStatusChanged;
 
   @override
   State<DiagnosisScreen> createState() => _DiagnosisScreenState();
@@ -86,6 +93,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
       final loaded = await _historyRepository.loadAll();
       if (!mounted) return;
       setState(() => _history = loaded);
+      await widget.onRecordsChanged?.call();
     } catch (_) {
       // Ignore persistence failures without blocking screening results.
     }
@@ -119,6 +127,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     if (confirmed != true) return;
     await _historyRepository.deleteById(rec.id);
     await _loadHistory();
+    await widget.onRecordsChanged?.call();
   }
 
   @override
@@ -139,12 +148,14 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
       await _classifier.initialize();
       if (!mounted) return;
       setState(() => _initializingModel = false);
+      widget.onModelStatusChanged?.call(ModelHealthState.ready);
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _initializingModel = false;
         _modelError = e.toString();
       });
+      widget.onModelStatusChanged?.call(ModelHealthState.unavailable);
     }
   }
 
@@ -694,6 +705,30 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                 label: Text(l10n.t('open_crop_guide_btn')),
               ),
             ],
+            if (widget.onOpenMyRecords != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(Icons.bookmark_added_outlined,
+                      size: 16, color: AppTheme.forestGreen),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.t('diag_saved_badge'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.forestGreen,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: widget.onOpenMyRecords,
+                    child: Text(l10n.t('diag_view_records_btn')),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -776,6 +811,17 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                       widget.onOpenGeneralCropGuide!(r.selectedCrop),
                   icon: const Icon(Icons.menu_book_outlined),
                   label: Text(l10n.t('open_crop_guide_btn')),
+                ),
+              ),
+            ],
+            if (widget.onOpenMyRecords != null) ...[
+              const SizedBox(height: 6),
+              SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                  onPressed: widget.onOpenMyRecords,
+                  icon: const Icon(Icons.folder_copy_outlined),
+                  label: Text(l10n.t('diag_view_records_btn')),
                 ),
               ),
             ],

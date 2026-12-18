@@ -3,7 +3,17 @@ abstract final class AppConstants {
   static const String appName = 'AgriVision AI';
   static const String appSubtitle =
       'Offline Crop Disease Screening & Farmer Assistance';
-  static const String milestoneLabel = 'Step 4 — On-Device Integration';
+  static const String milestoneLabel = 'AgriVision AI v3.0.0 — Hybrid Offline/Online';
+
+  /// Optional hosted backend base URL (`--dart-define=AGRIVISION_API_URL=...`).
+  /// Empty by default so unconfigured builds never hit localhost silently.
+  static const String defaultBackendBaseUrl = String.fromEnvironment(
+    'AGRIVISION_API_URL',
+    defaultValue: '',
+  );
+
+  static const String openMeteoForecastEndpoint =
+      'https://api.open-meteo.com/v1/forecast';
 
   static const String modelMetadataAsset = 'assets/models/model_metadata.json';
   static const String classToIdxAsset = 'assets/models/class_to_idx.json';

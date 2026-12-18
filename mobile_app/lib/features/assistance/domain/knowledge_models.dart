@@ -307,6 +307,38 @@ class ProcedureTranslation {
   }
 }
 
+enum KbSourceMode {
+  bundledBaseline,
+  onlineSynced,
+  cachedSync,
+}
+
+class KbProvenance {
+  const KbProvenance({
+    required this.mode,
+    required this.source,
+    required this.sourceUrl,
+    required this.contentVersion,
+    required this.sourceUpdatedAt,
+    this.retrievedAt,
+  });
+
+  const KbProvenance.bundled()
+      : mode = KbSourceMode.bundledBaseline,
+        source = 'Bundled Agronomic Baseline (ICAR / TNAU / NHB / PPQS)',
+        sourceUrl = 'https://icar.org.in/',
+        contentVersion = '2.0.0',
+        sourceUpdatedAt = '2026-12-18',
+        retrievedAt = null;
+
+  final KbSourceMode mode;
+  final String source;
+  final String sourceUrl;
+  final String contentVersion;
+  final String sourceUpdatedAt;
+  final DateTime? retrievedAt;
+}
+
 class KnowledgeBaseData {
   const KnowledgeBaseData({
     required this.crops,
@@ -318,6 +350,7 @@ class KnowledgeBaseData {
     this.diseaseTranslations = const {},
     this.remedyTranslations = const {},
     this.procedureTranslations = const {},
+    this.provenance = const KbProvenance.bundled(),
   });
 
   final Map<CropType, CropGuide> crops;
@@ -329,6 +362,7 @@ class KnowledgeBaseData {
   final Map<String, Map<String, DiseaseTranslation>> diseaseTranslations;
   final Map<String, Map<String, RemedyTranslation>> remedyTranslations;
   final Map<String, Map<String, ProcedureTranslation>> procedureTranslations;
+  final KbProvenance provenance;
 
   CropGuide? getCrop(CropType crop) => crops[crop];
 

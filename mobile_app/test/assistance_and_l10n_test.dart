@@ -217,9 +217,9 @@ void main() {
       await tester.tap(find.text('தமிழ்'));
       await tester.pumpAndSettle();
       expect(find.text('அக்ரிவிஷன் AI'), findsOneWidget);
-      expect(find.text('உழவர் வழிகாட்டி'), findsOneWidget);
+      expect(find.text('உழவர் வழிகாட்டி'), findsWidgets);
 
-      await tester.tap(find.text('உழவர் வழிகாட்டி'));
+      await tester.tap(find.text('உழவர் வழிகாட்டி').last);
       await tester.pumpAndSettle();
       expect(find.text('தக்காளி ஆரம்பக் கருகல்'), findsOneWidget);
       await tester.ensureVisible(find.text('தக்காளி ஆரம்பக் கருகல்'));
@@ -234,7 +234,7 @@ void main() {
       await tester.tap(find.text('हिन्दी'));
       await tester.pumpAndSettle();
       expect(find.text('एग्रीविजन AI'), findsOneWidget);
-      expect(find.text('किसान सहायता'), findsOneWidget);
+      expect(find.text('किसान सहायता'), findsWidgets);
       expect(find.text('टमाटर अगेती झुलसा'), findsOneWidget);
 
       // Switch to Telugu and inspect Farmer Guide tab for complete Telugu translation
@@ -244,7 +244,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('అగ్రివిజన్ AI'), findsOneWidget);
 
-      await tester.tap(find.text('రైతు సహాయం'));
+      await tester.tap(find.text('రైతు సహాయం').last);
       await tester.pumpAndSettle();
       expect(find.text('టమోటా ముందస్తు ఆకు మాడు'), findsOneWidget);
       expect(find.textContaining('తెలుగులో ఆఫ్‌లైన్‌లో'), findsOneWidget);
