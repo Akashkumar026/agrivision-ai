@@ -6,6 +6,8 @@ import 'core/l10n/app_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'features/assistance/data/knowledge_base_repository.dart';
 import 'features/assistance/presentation/assistance_screen.dart';
+import 'features/cost_estimator/data/cost_estimate_repository.dart';
+import 'features/cost_estimator/presentation/cost_estimator_screen.dart';
 import 'features/diagnosis/data/disease_classifier.dart';
 import 'features/diagnosis/domain/crop_type.dart';
 import 'features/diagnosis/presentation/diagnosis_screen.dart';
@@ -16,11 +18,13 @@ class AgriVisionApp extends StatefulWidget {
     super.key,
     this.classifier,
     this.knowledgeRepository,
+    this.costRepository,
     this.initialLocale = const Locale('en'),
   });
 
   final DiseaseClassifier? classifier;
   final KnowledgeBaseRepository? knowledgeRepository;
+  final CostEstimateRepository? costRepository;
   final Locale initialLocale;
 
   @override
@@ -121,6 +125,11 @@ class _AgriVisionAppState extends State<AgriVisionApp> {
                     onCropChanged: (c) => setState(() => _selectedCrop = c),
                     repository: widget.knowledgeRepository,
                   ),
+                  CostEstimatorScreen(
+                    selectedCrop: _selectedCrop,
+                    onCropChanged: (c) => setState(() => _selectedCrop = c),
+                    repository: widget.costRepository,
+                  ),
                 ],
               ),
             ),
@@ -139,6 +148,11 @@ class _AgriVisionAppState extends State<AgriVisionApp> {
                   icon: const Icon(Icons.menu_book_outlined),
                   selectedIcon: const Icon(Icons.menu_book, color: AppTheme.forestGreen),
                   label: l10n.t('nav_assistance'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.calculate_outlined),
+                  selectedIcon: const Icon(Icons.calculate, color: AppTheme.forestGreen),
+                  label: l10n.t('nav_cost'),
                 ),
               ],
             ),
