@@ -37,6 +37,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   List<CostEstimateRecord> _saved = const [];
   final Set<String> _compareIds = {};
   CostComparisonResult? _comparison;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -101,13 +102,18 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
 
   Future<void> _saveCurrent(AppLocalizations l10n) async {
     final res = _currentResult;
-    if (res == null) return;
-    await _repo.save(res);
-    await _loadSaved();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.t('cost_saved_toast'))),
-    );
+    if (res == null || _saving) return;
+    setState(() => _saving = true);
+    try {
+      await _repo.save(res);
+      await _loadSaved();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.t('cost_saved_toast'))),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Future<void> _deleteSaved(String id) async {
@@ -434,6 +440,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
                         style: const TextStyle(fontSize: 12.5),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       '${CostCalculator.formatInr(item.totalAmount)} ($pct%)',
                       style: const TextStyle(
@@ -450,7 +457,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 key: const Key('cost_save_button'),
-                onPressed: () => _saveCurrent(l10n),
+                onPressed: _saving ? null : () => _saveCurrent(l10n),
                 icon: const Icon(Icons.save_outlined),
                 label: Text(l10n.t('cost_save_btn')),
               ),

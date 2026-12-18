@@ -1,131 +1,113 @@
 # AgriVision AI
 
-**Offline-First AI Crop Disease Detection and Intelligent Farmer Assistance Application**
+**Offline-First AI Crop Disease Screening, Verified Farmer Assistance, and Smart Cost Estimation Application**
 
 ---
 
-## 1. Project Objective
+## 1. Project Overview & Key Features
 
-AgriVision AI is designed to empower farmers with reliable, offline-first crop disease detection and actionable agronomic guidance directly on Android devices. By running lightweight vision models on-device and pairing predictions with a structured, multilingual local knowledge base, the application delivers fast, explainable support even in low-connectivity rural environments.
+AgriVision AI is an offline-first Android application built to assist farmers across **Rice, Tomato, Groundnut, Chilli, and Radish** with three integrated modules:
+
+1. **Offline Leaf Screening (`Leaf Screening`)**:
+   - On-device LiteRT (`flutter_litert`) inference using quantized Float16 `MobileNetV3-Small` (`24` verified crop/disease classes, `2.98 MB`).
+   - Camera & gallery image selection with local image quality checks (Laplacian sharpness, brightness/exposure, foliage visibility) executed in a background Dart `Isolate`.
+   - User-provided 5-crop filtering and a **conservative uncertainty fallback** that avoids unverified diagnoses.
+2. **Verified Farmer Assistance (`Farmer Guide`)**:
+   - `100%` offline structured knowledge base (`crops`, `diseases`, `remedies`, `procedures`, `sources`, `translations`) backed by **TNAU Agritech Portal**, **ICAR**, **NHB**, and **CIB&RC / DPPQS**.
+   - Strict separation between educational guidance and automated screening; chemical guidance enforces expert / approved product-label verification (`"Chemical recommendation requires verification from an agricultural expert or approved product label."`).
+3. **Smart Cost Estimator (`Cost Estimator`)**:
+   - Offline **Per-Acre** (`9` categories, multi-acre scaling) and **Per-Plant** (`6` categories) calculators in Indian Rupees (`₹`) with 2 decimal places.
+   - Local `SharedPreferences` persistence to save, view, compare two estimates, and delete records using **user-entered local rates** (never invented market prices).
+4. **Multilingual Interface**:
+   - Runtime switching across **English (`en`)**, **Tamil (`தமிழ்`)**, **Hindi (`हिन्दी`)**, and **Telugu (`తెలుగు`)**.
 
 ### Design Direction
-- **Visual Identity**: Bright, minimal interface built on **pure white** (`#FFFFFF`) and **forest green** (`#1B5E20`), with **muted gold** (`#C5A059`) used sparingly for accents and status indicators.
-
-### Features Planned
-- **Offline Crop Disease Detection**: On-device image classification using a quantized mobile-friendly vision model.
-- **Explainable Predictions**: Grad-CAM visual heatmaps highlighting affected leaf regions.
-- **Local Knowledge Base**: Offline agronomic remedies, treatment procedures, and preventive guidance.
-- **Multilingual Farmer Assistance**: Localized content and accessible UI for rural deployment.
-- **Scan History & Sync (Optional)**: Local scan records with optional backend synchronization when connectivity is available.
+- Bright, minimal Material 3 interface built on **pure white** (`#FFFFFF`), **forest green** (`#1B5E20`), **pale green** (`#E8F5E9`), and **muted gold** (`#C5A059`) accents.
 
 ---
 
-## 2. Project Architecture Overview
+## 2. Architecture & Folder Structure
 
 ```text
 agrivision-ai/
-├── mobile_app/                 # Flutter Android application (offline-first UI & on-device inference)
-│   └── lib/
-│       ├── core/               # Theme, constants, shared configuration
-│       ├── features/           # Feature modules (e.g., home, future detection/guidance flows)
-│       └── shared/             # Shared widgets and utilities
-├── ai_engine/                  # Python AI/ML pipeline (isolated .venv)
-│   ├── datasets/               # Local dataset storage (gitignored)
-│   ├── preprocessing/          # Image preprocessing & augmentation scripts
-│   ├── training/               # Model training scripts
-│   ├── evaluation/             # Metrics, confusion matrices, validation
-│   ├── gradcam/                # Explainability (Grad-CAM heatmaps)
-│   └── exported_models/        # Exported TFLite / ONNX / TorchScript artifacts (gitignored)
-├── backend/                    # Optional sync / knowledge-base update service
-│   └── app/
-├── knowledge_base/             # Structured agronomic data & multilingual content
-│   ├── crops/
-│   ├── diseases/
-│   ├── remedies/
-│   ├── procedures/
-│   ├── translations/
-│   └── sources/
-└── documentation/              # Architecture, testing, and security documentation
-    ├── architecture/
-    ├── testing/
-    └── security/
+├── mobile_app/                 # Flutter Android app (com.agrivision.agrivision_ai)
+│   ├── assets/
+│   │   ├── models/             # Quantized FP16 LiteRT model & 24-class metadata
+│   │   └── knowledge_base/     # Bundled offline JSON knowledge base
+│   ├── lib/
+│   │   ├── core/               # Theme, constants, EN/TA/HI/TE localizations
+│   │   └── features/
+│   │       ├── diagnosis/      # LiteRT inference, isolate preprocessing, screening UI
+│   │       ├── assistance/     # Offline KB repository & Farmer Guide UI
+│   │       └── cost_estimator/ # Offline INR cost calculator, storage & UI
+│   └── test/                   # Unit, widget, small-screen & integration tests
+├── ai_engine/                  # Python ML pipeline (.venv & .venv_export gitignored)
+│   ├── preprocessing/          # Dataset download, quality check & leakage-free splits
+│   ├── training/               # MobileNetV3-Small training & checkpoints
+│   ├── evaluation/             # Test split, field set & confidence analysis
+│   └── export/                 # PyTorch -> ONNX -> TF SavedModel -> TFLite FP32/FP16
+├── knowledge_base/             # Source-of-truth agronomic JSON knowledge base
+├── documentation/              # Step 2–7 technical & safety reports
+└── release/                    # Local release APK output (published via GitHub Releases)
 ```
 
 ---
 
 ## 3. Technology Stack
 
-- **Mobile Client**: Flutter (Dart), Material 3, Android target
-- **AI / ML Engine**: Python 3.12, PyTorch, torchvision, NumPy, Pandas, Pillow, Matplotlib, scikit-learn, OpenCV
-- **Version Control**: Git
+- **Mobile Client**: Flutter `3.47.7`, Dart `3.13.5`, Material 3, `flutter_litert ^4.5.0`, `image_picker ^1.2.4`, `image ^4.13.1`, `permission_handler ^12.0.3`, `shared_preferences ^2.5.6`, `flutter_localizations`
+- **AI / ML Engine**: Python `3.12.10`, PyTorch `2.15.0+cpu`, torchvision `0.29.2+cpu`, ONNX `1.23.2`, `onnx2tf 2.6.9`, TensorFlow `2.22.0`
+- **Version Control & Release**: Git & GitHub Releases
 
 ---
 
-## 4. Setup Instructions
+## 4. Download & Install Android APK (`v1.0.0`)
 
-### Prerequisites
-- Flutter SDK & Dart SDK
-- Java JDK 17+ (JDK 21 LTS installed)
-- Android SDK (with Android SDK 36 & accepted licenses recommended for Flutter Android builds)
-- Python 3.12+ & `pip`
-- Git
+1. Download **`AgriVision-AI-v1.0.0.apk`** from the GitHub Release page:
+   - **GitHub Release**: https://github.com/Akashkumar026/agrivision-ai/releases/tag/v1.0.0
+   - **Direct Asset**: `AgriVision-AI-v1.0.0.apk` (`85,075,259` bytes / `81.13 MB`)
+   - **SHA-256**: `5AE03E59C125DF5D59FE53BB981F158D7A0AD18EA309FF0554384E2C4B39A9F4`
+2. Note: The release APK is currently signed with debug keys for testing/distribution (release keystore signing is not configured in `build.gradle.kts`).
+3. On Android, open the downloaded APK and allow installation from your browser/file manager when prompted, or install via ADB:
+   ```powershell
+   adb install -r AgriVision-AI-v1.0.0.apk
+   ```
 
-### Flutter Mobile App Setup
+---
+
+## 5. Setup & Build Instructions
+
+### Flutter App & Tests
 ```powershell
 cd agrivision-ai/mobile_app
 flutter pub get
-```
-
-### Python AI Engine Setup
-```powershell
-cd agrivision-ai/ai_engine
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### Physical Android Phone Testing (USB Debugging)
-1. On your Android phone, open **Settings → About phone** and tap **Build number** 7 times to enable **Developer options**.
-2. Open **Settings → System → Developer options** (or **Additional settings → Developer options**) and enable **USB debugging**.
-3. Connect the phone to your PC via a USB data cable and accept the **"Allow USB debugging?"** RSA prompt on the phone.
-4. Verify the device is detected:
-```powershell
-D:\Android\Sdk\platform-tools\adb.exe devices
-cd agrivision-ai/mobile_app
-flutter devices
-flutter run
-```
-*(Optional: add `D:\Android\Sdk\platform-tools` to your system `PATH` so `adb` can be invoked directly.)*
-
----
-
-## 5. Current Development Status
-
-**Milestone 1 — Project Foundation (Completed)**
-- Environment inspection and tool verification completed.
-- Root monorepo structure (`mobile_app`, `ai_engine`, `backend`, `knowledge_base`, `documentation`) created.
-- Flutter Android foundation initialized with minimal bright/forest-green/muted-gold theme and clean folder structure.
-- Isolated Python virtual environment created in `ai_engine/.venv` with core AI/ML dependencies installed.
-- Git repository initialized with `.gitignore` excluding build artifacts, virtual environments, datasets, and model checkpoints.
-
----
-
-## 6. Common Commands
-
-### Run Flutter Checks & App
-```powershell
-cd agrivision-ai/mobile_app
-flutter doctor
 flutter analyze
 flutter test
 flutter build apk --debug
-flutter run
+flutter build apk --release
 ```
 
-### Verify Python AI Environment
+### Python AI Environment
 ```powershell
 cd agrivision-ai/ai_engine
 .\.venv\Scripts\python.exe --version
 .\.venv\Scripts\python.exe -c "import torch, torchvision, numpy, pandas, PIL, matplotlib, sklearn, cv2; print('All imports OK')"
 ```
+
+---
+
+## 6. Testing Results Summary
+
+- **`flutter analyze`**: `No issues found!`
+- **`flutter test`**: **`24 / 24` passed** (end-to-end 3-tab user journey, `320×568` small-screen overflow check across EN/TA/HI/TE, isolate preprocessing, offline KB & chemical safety, cost calculation & storage, uncertainty fallback)
+- **Model Parity (TFLite FP16 vs PyTorch on `n = 2,797` test images)**: `99.96%` agreement, `94.53%` test accuracy, `0.9178` macro F1.
+- **Physical Android Handset Testing**: Pending (no physical phone connected via ADB during Step 7 verification).
+
+---
+
+## 7. Known Model & Content Limitations (Important)
+
+- **Severe Field Domain Gap (`0.00%` Field Accuracy)**: On `49` supported wide-angle field images from `DigiGreen/Crop_Disease_Images`, the trained model achieved **`0.00%` accuracy** due to close-up/laboratory vs. wide-field domain shift. **The classifier is NOT field-ready** and must only be treated as an experimental close-up screening aid.
+- **Uncalibrated Softmax**: Raw softmax scores can be high on out-of-distribution inputs and are not calibrated probabilities.
+- **Partial Translations**: UI, crop summaries, tips, and cost estimator are translated into EN, TA, HI, and TE; detailed per-disease technical paragraphs remain in English pending agronomic translation review.
+- **Chemical Label Verification**: No CIB&RC product-label database is bundled; all chemical entries enforce expert or approved-label verification.

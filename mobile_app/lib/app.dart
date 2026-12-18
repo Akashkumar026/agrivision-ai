@@ -59,12 +59,20 @@ class _AgriVisionAppState extends State<AgriVisionApp> {
       home: Builder(
         builder: (ctx) {
           final l10n = AppLocalizations.of(ctx);
-          return Scaffold(
-            appBar: AppBar(
-              title: Text(
-                l10n.t('app_name'),
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
+          return PopScope(
+            canPop: _tabIndex == 0,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop && _tabIndex != 0) {
+                setState(() => _tabIndex = 0);
+              }
+            },
+            child: Scaffold(
+              appBar: AppBar(
+                title: Text(
+                  l10n.t('app_name'),
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               actions: [
                 PopupMenuButton<Locale>(
                   tooltip: l10n.t('language_label'),
@@ -156,6 +164,7 @@ class _AgriVisionAppState extends State<AgriVisionApp> {
                 ),
               ],
             ),
+          ),
           );
         },
       ),

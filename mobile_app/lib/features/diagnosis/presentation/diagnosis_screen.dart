@@ -185,6 +185,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   }
 
   Future<void> _reanalyzeForCrop(CropType crop) async {
+    if (_processingImage) return;
     setState(() => _selectedCrop = crop);
     widget.onCropChanged?.call(crop);
     if (_selectedImageBytes == null || !_classifier.isReady) return;
@@ -289,9 +290,11 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             const SizedBox(width: 10),
-            Text(
-              l10n.t('model_loading'),
-              style: const TextStyle(color: AppTheme.forestGreen),
+            Expanded(
+              child: Text(
+                l10n.t('model_loading'),
+                style: const TextStyle(color: AppTheme.forestGreen),
+              ),
             ),
           ],
         ),
@@ -469,9 +472,12 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '${l10n.t('selected_image')} (${l10n.cropName(_selectedCrop)})',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                Expanded(
+                  child: Text(
+                    '${l10n.t('selected_image')} (${l10n.cropName(_selectedCrop)})',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
                 ),
                 TextButton.icon(
                   onPressed: _resetSelection,
@@ -569,12 +575,14 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               children: [
                 const Icon(Icons.eco, color: AppTheme.forestGreen),
                 const SizedBox(width: 8),
-                Text(
-                  '${l10n.cropName(r.selectedCrop)} — ${l10n.t('screening_result_title')}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                    color: AppTheme.forestGreen,
+                Expanded(
+                  child: Text(
+                    '${l10n.cropName(r.selectedCrop)} — ${l10n.t('screening_result_title')}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: AppTheme.forestGreen,
+                    ),
                   ),
                 ),
               ],

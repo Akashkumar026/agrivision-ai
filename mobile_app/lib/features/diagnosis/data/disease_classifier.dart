@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_litert/flutter_litert.dart';
@@ -130,12 +131,23 @@ class LiteRtDiseaseClassifier implements DiseaseClassifier {
       throw ClassifierException('Offline model is not initialized.');
     }
 
-    final preprocessed = _preprocessor!.processBytes(imageBytes);
-    final input = preprocessed.toNestedInput();
+    final preprocessor = _preprocessor!;
+    final prepared = await Isolate.run(() {
+      final processed = preprocessor.processBytes(imageBytes);
+      return (
+        input: processed.toNestedInput(),
+        quality: processed.qualityReport,
+      );
+    });
+
+    if (_disposed || _interpreter == null) {
+      throw ClassifierException('Classifier was disposed during preprocessing.');
+    }
+
     final output = List.generate(1, (_) => List<double>.filled(_numClasses, 0.0));
 
     final sw = Stopwatch()..start();
-    _interpreter!.run(input, output);
+    _interpreter!.run(prepared.input, output);
     sw.stop();
 
     final logits = output.first;
@@ -143,7 +155,7 @@ class LiteRtDiseaseClassifier implements DiseaseClassifier {
       logits: logits,
       idxToClass: _idxToClass,
       selectedCrop: selectedCrop,
-      qualityReport: preprocessed.qualityReport,
+      qualityReport: prepared.quality,
       inferenceMs: sw.elapsedMilliseconds,
     );
   }

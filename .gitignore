@@ -77,11 +77,12 @@ mobile_app/android/app/profile/
 mobile_app/android/app/release/
 
 # ==========================================
-# Logs & Temp
+# Logs & Temp & Release Binaries
 # ==========================================
 *.log
 tmp/
 temp/
+release/
 
 # ==========================================
 # Secrets & Local Environment Files
