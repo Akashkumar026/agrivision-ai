@@ -1,0 +1,67 @@
+{
+  "layer": "model.features[-1]",
+  "feature_map_shape": [
+    7,
+    7,
+    576
+  ],
+  "max_analytical_parity_diff": 3.5762786865234375e-07,
+  "examples": [
+    {
+      "split": "test",
+      "image_path": "datasets/processed/chilli/cercospora_leaf_spot/chilli_cercospora_leaf_spot_00002.jpg",
+      "true_label": "chilli/cercospora_leaf_spot",
+      "pred_label": "chilli/cercospora_leaf_spot",
+      "gradcam_pytorch_vs_analytical_max_diff": 4e-07,
+      "output_png": "gradcam\\outputs\\gradcam_1_test_chilli_cercospora_leaf_spot.png"
+    },
+    {
+      "split": "test",
+      "image_path": "datasets/processed/groundnut/early_leaf_spot/groundnut_early_leaf_spot_00001.jpg",
+      "true_label": "groundnut/early_leaf_spot",
+      "pred_label": "groundnut/early_leaf_spot",
+      "gradcam_pytorch_vs_analytical_max_diff": 2e-07,
+      "output_png": "gradcam\\outputs\\gradcam_2_test_groundnut_early_leaf_spot.png"
+    },
+    {
+      "split": "test",
+      "image_path": "datasets/processed/radish/black_leaf_spot/radish_black_leaf_spot_00007.jpg",
+      "true_label": "radish/black_leaf_spot",
+      "pred_label": "radish/black_leaf_spot",
+      "gradcam_pytorch_vs_analytical_max_diff": 2e-07,
+      "output_png": "gradcam\\outputs\\gradcam_3_test_radish_black_leaf_spot.png"
+    },
+    {
+      "split": "test",
+      "image_path": "datasets/processed/tomato/bacterial_spot/tomato_bacterial_spot_00016.jpg",
+      "true_label": "tomato/bacterial_spot",
+      "pred_label": "tomato/bacterial_spot",
+      "gradcam_pytorch_vs_analytical_max_diff": 2e-07,
+      "output_png": "gradcam\\outputs\\gradcam_4_test_tomato_bacterial_spot.png"
+    },
+    {
+      "split": "test",
+      "image_path": "datasets/processed/rice/brown_spot/rice_brown_spot_00001.jpg",
+      "true_label": "rice/brown_spot",
+      "pred_label": "rice/leaf_blast",
+      "gradcam_pytorch_vs_analytical_max_diff": 1e-07,
+      "output_png": "gradcam\\outputs\\gradcam_5_test_rice_brown_spot.png"
+    },
+    {
+      "split": "field",
+      "image_path": "datasets/processed_field_eval/rice/leaf_blast/rice_leaf_blast_00001.jpg",
+      "true_label": "rice/leaf_blast",
+      "pred_label": "groundnut/early_leaf_spot",
+      "gradcam_pytorch_vs_analytical_max_diff": 3e-07,
+      "output_png": "gradcam\\outputs\\gradcam_6_field_rice_leaf_blast.png"
+    },
+    {
+      "split": "field",
+      "image_path": "datasets/processed_field_eval/tomato/early_blight/tomato_early_blight_00001.jpg",
+      "true_label": "tomato/early_blight",
+      "pred_label": "groundnut/early_leaf_spot",
+      "gradcam_pytorch_vs_analytical_max_diff": 4e-07,
+      "output_png": "gradcam\\outputs\\gradcam_7_field_tomato_early_blight.png"
+    }
+  ]
+}

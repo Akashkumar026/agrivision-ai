@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/connectivity_monitor.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/agri_widgets.dart';
 import '../../weather/domain/weather_models.dart';
 
 enum ModelHealthState {
@@ -59,16 +62,16 @@ class HomeDashboardScreen extends StatelessWidget {
     final isNarrow = MediaQuery.sizeOf(context).width < 360;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildWelcomeAndStatusCard(l10n),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           _buildActionGrid(l10n, isNarrow: isNarrow),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           _buildWeatherCard(l10n),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           _buildDisclaimerCard(l10n),
         ],
       ),
@@ -104,11 +107,7 @@ class HomeDashboardScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.t('home_welcome_title'),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                    color: AppTheme.forestGreen,
-                  ),
+                  style: AppTypography.pageTitle.copyWith(fontSize: 16),
                 ),
               ),
               _statusPill(
@@ -416,17 +415,10 @@ class HomeDashboardScreen extends StatelessWidget {
   }
 
   Widget _buildDisclaimerCard(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.pureWhite,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.borderSubtle),
-      ),
-      child: Text(
-        l10n.t('field_limitation_notice'),
-        style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-      ),
+    return AgriNoticeBox(
+      text: l10n.t('field_limitation_notice'),
+      icon: Icons.info_outline,
+      isWarning: false,
     );
   }
 

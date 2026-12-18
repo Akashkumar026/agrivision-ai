@@ -1,0 +1,8 @@
+{
+  "fitted_on": "val_manifest.csv",
+  "val_samples": 2795,
+  "temperature_global": 0.7432,
+  "best_epoch": 7,
+  "best_val_macro_f1": 0.90375,
+  "training_duration_seconds": 1395.26
+}

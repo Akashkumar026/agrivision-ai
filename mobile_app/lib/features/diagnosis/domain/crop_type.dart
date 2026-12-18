@@ -35,6 +35,12 @@ enum CropType {
     return null;
   }
 
+  static bool isHealthyLabel(String rawLabel) {
+    final parts = rawLabel.split('/');
+    final diseasePart = (parts.length > 1 ? parts[1] : rawLabel).trim().toLowerCase();
+    return diseasePart == 'healthy' || diseasePart.endsWith('/healthy');
+  }
+
   static String formatDiseaseName(String rawLabel) {
     final parts = rawLabel.split('/');
     final rawDisease = parts.length > 1 ? parts[1] : rawLabel;

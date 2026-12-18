@@ -122,6 +122,18 @@ class AppLocalizations {
     });
   }
 
+  String calibratedScoreSummary(DiagnosisResult r) {
+    final cal = ((r.calibratedConfidence ?? r.topWithinCrop.softmaxScore) * 100)
+        .toStringAsFixed(1);
+    final raw = (r.topWithinCrop.softmaxScore * 100).toStringAsFixed(1);
+    final temp = (r.temperatureUsed ?? 1.0).toStringAsFixed(2);
+    return tArgs('calibrated_score_line', {
+      'cal': cal,
+      'temp': temp,
+      'raw': raw,
+    });
+  }
+
   String nextCandidateSummary(CropType selectedCrop, ClassScore second) {
     return tArgs('next_candidate_line', {
       'crop': cropName(selectedCrop),
@@ -450,6 +462,57 @@ class AppLocalizations {
           'Experimental close-up model record — verify with an expert.',
       'diag_saved_badge': 'Screening saved to My Records.',
       'diag_view_records_btn': 'View in My Records',
+      'gradcam_title': 'Model Attention Heat Map (Grad-CAM)',
+      'gradcam_mode_overlay': 'Overlay',
+      'gradcam_mode_original': 'Original',
+      'gradcam_mode_split': 'Compare',
+      'gradcam_opacity_label': 'Heat-map opacity',
+      'gradcam_legend_low': 'Low influence',
+      'gradcam_legend_high': 'High influence',
+      'gradcam_disclaimer':
+          'Grad-CAM highlights regions that influenced the classifier prediction. It does not perform pixel-accurate lesion segmentation.',
+      'calibrated_score_line':
+          'Calibrated score: {cal}% (T={temp}) | Raw softmax: {raw}%',
+      'healthy_status_badge': 'Healthy Leaf Class — General Crop Care Only',
+      'diseased_status_badge': 'Suspected Condition — Verify With Guide/Expert',
+      'field_collect_title': 'Field Photo Collection Log (Target: 30+)',
+      'field_collect_subtitle':
+          'Log real team-captured camera photos (crop, lighting, region, consent) without fabricating synthetic samples.',
+      'field_collect_progress': 'Real Photos Logged: {count} / 30 ({remaining} remaining)',
+      'field_collect_btn': 'Log This Photo to Register',
+      'field_collect_export_btn': 'Copy CSV Register',
+      'field_collect_saved_toast': 'Field photo entry recorded offline.',
+      'field_collect_copied_toast': 'Field collection CSV copied to clipboard.',
+      'field_collect_condition_hint': 'Suspected field condition (e.g. Early blight / Healthy)',
+      'field_collect_location_hint': 'District / Village (non-identifying)',
+      'field_collect_empty':
+          '0 self-taken team photos logged yet (30 remaining for external validation).',
+      'severity_title': 'Visible Leaf Severity Estimate',
+      'severity_status_pending': 'Pending Expert Validation',
+      'severity_body':
+          'Severity estimation is currently pending a validated leaf/lesion segmentation model and agronomist-reviewed threshold calibration. Classification confidence is never used as disease severity.',
+      'severity_scope_note':
+          'When enabled after validation, estimates refer strictly to visible area on the photographed leaf, not the whole plant or field.',
+      'field_select_title': 'Select or Create Field',
+      'field_create_btn': 'New Field',
+      'field_name_label': 'Field Name',
+      'field_name_hint': 'e.g. North Plot / East Paddy',
+      'field_default_name': 'General Farm Plot',
+      'field_notes_label': 'Field Notes (optional)',
+      'field_timeline_title': 'Field Screening Timeline',
+      'field_compare_btn': 'Compare',
+      'field_compare_title': 'Side-by-Side Record Comparison',
+      'field_compare_select_hint': 'Select 2 records in the same field to compare.',
+      'field_compare_disclaimer':
+          'Comparison shows two separate leaf captures. Unrelated leaf photos cannot confirm disease progression across the whole field.',
+      'filter_all_fields': 'All Fields',
+      'filter_status_all': 'All Statuses',
+      'filter_status_supported': 'Supported Match',
+      'filter_status_uncertain': 'Uncertain Fallback',
+      'save_to_field_btn': 'Save to Field History',
+      'saved_to_field_toast': 'Saved to selected field history.',
+      'save_btn': 'Save',
+      'model_version_label': 'Model',
     },
     'ta': {
       'app_name': 'அக்ரிவிஷன் AI',
@@ -721,6 +784,57 @@ class AppLocalizations {
           'சோதனை மாதிரிப் பதிவு — வேளாண் நிபுணரிடம் சரிபார்க்கவும்.',
       'diag_saved_badge': 'சோதனை என் பதிவுகளில் சேமிக்கப்பட்டது.',
       'diag_view_records_btn': 'என் பதிவுகளில் காண்க',
+      'gradcam_title': 'மாதிரி கவனம் வெப்பப் படம் (Grad-CAM)',
+      'gradcam_mode_overlay': 'மேலடுக்கு',
+      'gradcam_mode_original': 'அசல்',
+      'gradcam_mode_split': 'ஒப்பிடு',
+      'gradcam_opacity_label': 'வெப்பப் படத் தெளிவு',
+      'gradcam_legend_low': 'குறைந்த தாக்கம்',
+      'gradcam_legend_high': 'அதிக தாக்கம்',
+      'gradcam_disclaimer':
+          'Grad-CAM வகைப்பாட்டை பாதித்த பகுதிகளை மட்டுமே காட்டுகிறது; இது துல்லியமான நோய் பரப்பளவு அளவீடு அல்ல.',
+      'calibrated_score_line':
+          'சரிசெய்யப்பட்ட மதிப்பு: {cal}% (T={temp}) | மூல மதிப்பு: {raw}%',
+      'healthy_status_badge': 'ஆரோக்கியமான இலை — பொதுப் பயிர் பராமரிப்பு மட்டும்',
+      'diseased_status_badge': 'சந்தேகப்படும் நிலை — நிபுணர்/வழிகாட்டியுடன் சரிபார்க்கவும்',
+      'field_collect_title': 'வயல் புகைப்பட சேகரிப்பு பதிவு (இலக்கு: 30+)',
+      'field_collect_subtitle':
+          'உண்மையான வயல் புகைப்படங்களின் விவரங்களை மட்டும் பதிவு செய்யவும்; போலியான படங்களை சேர்க்க வேண்டாம்.',
+      'field_collect_progress': 'பதிவு செய்யப்பட்ட உண்மைப் படங்கள்: {count} / 30 (மீதி {remaining})',
+      'field_collect_btn': 'இந்தப் படத்தைப் பதிவேட்டில் சேர்',
+      'field_collect_export_btn': 'CSV பதிவேட்டை நகலெடு',
+      'field_collect_saved_toast': 'வயல் புகைப்படப் பதிவு ஆஃப்லைனில் சேமிக்கப்பட்டது.',
+      'field_collect_copied_toast': 'வயல் சேகரிப்பு CSV நகலெடுக்கப்பட்டது.',
+      'field_collect_condition_hint': 'வயலில் காணப்பட்ட நிலை (எ.கா. இலைப் புள்ளி / ஆரோக்கியம்)',
+      'field_collect_location_hint': 'மாவட்டம் / கிராமம்',
+      'field_collect_empty':
+          'இன்னும் சுய வயல் புகைப்படங்கள் எதுவும் பதிவு செய்யப்படவில்லை (30 மீதி உள்ளது).',
+      'severity_title': 'தெரியும் இலை நோய் தீவிர மதிப்பீடு',
+      'severity_status_pending': 'நிபுணர் சரிபார்ப்பு நிலுவையில்',
+      'severity_body':
+          'தீவிர மதிப்பீடு இன்னும் சரிபார்க்கப்பட்ட பிரிவு மாதிரி மற்றும் நிபுணர் மதிப்பீட்டிற்காக காத்திருக்கிறது. வகைப்பாடு மதிப்பு தீவிர அளவாகப் பயன்படுத்தப்படாது.',
+      'severity_scope_note':
+          'சரிபார்ப்புக்குப் பின் இயக்கப்படும்போது, மதிப்பீடு புகைப்படத்தில் உள்ள இலையின் பகுதிக்கு மட்டுமே பொருந்தும்; முழு வயலுக்கும் அல்ல.',
+      'field_select_title': 'வயலைத் தேர்ந்தெடுக்கவும் அல்லது உருவாக்கவும்',
+      'field_create_btn': 'புதிய வயல்',
+      'field_name_label': 'வயல் பெயர்',
+      'field_name_hint': 'எ.கா. வடக்கு நிலம் / கிழக்கு வயல்',
+      'field_default_name': 'பொது பண்ணை நிலம்',
+      'field_notes_label': 'வயல் குறிப்புகள் (விருப்பம்)',
+      'field_timeline_title': 'வயல் வாரியான காலவரிசை',
+      'field_compare_btn': 'ஒப்பிடு',
+      'field_compare_title': 'பக்கவாட்டு பதிவு ஒப்பீடு',
+      'field_compare_select_hint': 'ஒப்பிட ஒரே வயலில் 2 பதிவுகளைத் தேர்ந்தெடுக்கவும்.',
+      'field_compare_disclaimer':
+          'இரண்டு தனித்தனி இலைப் படங்களை மட்டுமே ஒப்பிடுகிறது; முழு வயலின் நோய் வளர்ச்சியை உறுதிப்படுத்தாது.',
+      'filter_all_fields': 'அனைத்து வயல்களும்',
+      'filter_status_all': 'அனைத்து நிலைகளும்',
+      'filter_status_supported': 'ஆதரிக்கப்பட்ட முடிவு',
+      'filter_status_uncertain': 'நிச்சயமற்ற நிலை',
+      'save_to_field_btn': 'வயல் வரலாற்றில் சேமி',
+      'saved_to_field_toast': 'தேர்ந்தெடுத்த வயல் வரலாற்றில் சேமிக்கப்பட்டது.',
+      'save_btn': 'சேமி',
+      'model_version_label': 'மாதிரி',
     },
     'hi': {
       'app_name': 'एग्रीविजन AI',
@@ -990,6 +1104,57 @@ class AppLocalizations {
           'प्रयोगात्मक क्लोज़-अप मॉडल रिकॉर्ड — कृषि विशेषज्ञ से सत्यापित करें।',
       'diag_saved_badge': 'जांच मेरे रिकॉर्ड में सहेजी गई।',
       'diag_view_records_btn': 'मेरे रिकॉर्ड में देखें',
+      'gradcam_title': 'मॉडल ध्यान हीट-मैप (Grad-CAM)',
+      'gradcam_mode_overlay': 'ओवरले',
+      'gradcam_mode_original': 'मूल फोटो',
+      'gradcam_mode_split': 'तुलना',
+      'gradcam_opacity_label': 'हीट-मैप पारदर्शिता',
+      'gradcam_legend_low': 'कम प्रभाव',
+      'gradcam_legend_high': 'अधिक प्रभाव',
+      'gradcam_disclaimer':
+          'Grad-CAM केवल उन हिस्सों को दिखाता है जिन्होंने वर्गीकरण को प्रभावित किया; यह सटीक रोग क्षेत्र माप नहीं है।',
+      'calibrated_score_line':
+          'अंशांकित स्कोर: {cal}% (T={temp}) | कच्चा सॉफ्टमैक्स: {raw}%',
+      'healthy_status_badge': 'स्वस्थ पत्ती वर्ग — केवल सामान्य फसल देखभाल',
+      'diseased_status_badge': 'संभावित स्थिति — गाइड/विशेषज्ञ से सत्यापित करें',
+      'field_collect_title': 'खेत फोटो संग्रह लॉग (लक्ष्य: 30+)',
+      'field_collect_subtitle':
+          'केवल टीम द्वारा ली गई वास्तविक खेत की फोटो का विवरण दर्ज करें; कृत्रिम या नकली फोटो न जोड़ें।',
+      'field_collect_progress': 'दर्ज वास्तविक फोटो: {count} / 30 ({remaining} शेष)',
+      'field_collect_btn': 'इस फोटो को रजिस्टर में दर्ज करें',
+      'field_collect_export_btn': 'CSV रजिस्टर कॉपी करें',
+      'field_collect_saved_toast': 'खेत फोटो प्रविष्टि ऑफ़लाइन सहेजी गई।',
+      'field_collect_copied_toast': 'खेत संग्रह CSV क्लिपबोर्ड पर कॉपी हुई।',
+      'field_collect_condition_hint': 'खेत में देखी गई स्थिति (जैसे झुलसा / स्वस्थ)',
+      'field_collect_location_hint': 'जिला / गाँव',
+      'field_collect_empty':
+          'अभी 0 स्वयं-ली गई खेत फोटो दर्ज हैं (सत्यापन हेतु 30 शेष)।',
+      'severity_title': 'पत्ती पर रोग गंभीरता अनुमान',
+      'severity_status_pending': 'विशेषज्ञ सत्यापन लंबित',
+      'severity_body':
+          'रोग गंभीरता अनुमान अभी मान्य सेगमेंटेशन मॉडल और विशेषज्ञ-समीक्षित मानकों के लिए लंबित है। वर्गीकरण स्कोर को गंभीरता नहीं माना जाता।',
+      'severity_scope_note':
+          'सत्यापन के बाद लागू होने पर भी यह अनुमान केवल फोटो वाली पत्ती के हिस्से पर लागू होगा, पूरे पौधे या खेत पर नहीं।',
+      'field_select_title': 'खेत चुनें या नया बनाएँ',
+      'field_create_btn': 'नया खेत',
+      'field_name_label': 'खेत का नाम',
+      'field_name_hint': 'उदा. उत्तरी प्लॉट / पूर्वी खेत',
+      'field_default_name': 'सामान्य खेत प्लॉट',
+      'field_notes_label': 'खेत टिप्पणी (वैकल्पिक)',
+      'field_timeline_title': 'खेत-वार जांच समयरेखा',
+      'field_compare_btn': 'तुलना करें',
+      'field_compare_title': 'दो रिकॉर्ड की तुलना',
+      'field_compare_select_hint': 'तुलना के लिए एक ही खेत के 2 रिकॉर्ड चुनें।',
+      'field_compare_disclaimer':
+          'तुलना केवल दो अलग पत्ती फोटो दिखाती है; असंबंधित पत्तियों से पूरे खेत में रोग बढ़ने की पुष्टि नहीं की जा सकती।',
+      'filter_all_fields': 'सभी खेत',
+      'filter_status_all': 'सभी स्थितियाँ',
+      'filter_status_supported': 'समर्थित मिलान',
+      'filter_status_uncertain': 'अनिश्चित फ़ॉलबैक',
+      'save_to_field_btn': 'खेत इतिहास में सहेजें',
+      'saved_to_field_toast': 'चयनित खेत के इतिहास में सहेजा गया।',
+      'save_btn': 'सहेजें',
+      'model_version_label': 'मॉडल',
     },
     'te': {
       'app_name': 'అగ్రివిజన్ AI',
@@ -1261,6 +1426,57 @@ class AppLocalizations {
           'ప్రయోగాత్మక క్లోజ్-అప్ మోడల్ రికార్డు — నిపుణుడితో నిర్ధారించుకోండి.',
       'diag_saved_badge': 'పరీక్ష నా రికార్డులలో సేవ్ చేయబడింది.',
       'diag_view_records_btn': 'నా రికార్డులలో చూడండి',
+      'gradcam_title': 'మోడల్ దృష్టి హీట్ మ్యాప్ (Grad-CAM)',
+      'gradcam_mode_overlay': 'అతివ్యాప్తి',
+      'gradcam_mode_original': 'అసలు చిత్రం',
+      'gradcam_mode_split': 'పోల్చండి',
+      'gradcam_opacity_label': 'హీట్-మ్యాప్ స్పష్టత',
+      'gradcam_legend_low': 'తక్కువ ప్రభావం',
+      'gradcam_legend_high': 'ఎక్కువ ప్రభావం',
+      'gradcam_disclaimer':
+          'Grad-CAM వర్గీకరణపై ప్రభావం చూపిన భాగాలను మాత్రమే చూపుతుంది; ఇది ఖచ్చితమైన వ్యాధి విస్తీర్ణ కొలత కాదు.',
+      'calibrated_score_line':
+          'కాలిబ్రేటెడ్ స్కోర్: {cal}% (T={temp}) | అసలు సాఫ్ట్‌మ్యాక్స్: {raw}%',
+      'healthy_status_badge': 'ఆరోగ్యకరమైన ఆకు — సాధారణ పంట సంరక్షణ మాత్రమే',
+      'diseased_status_badge': 'అనుమానిత స్థితి — నిపుణుడు/గైడ్‌తో నిర్ధారించండి',
+      'field_collect_title': 'పొలం ఫోటో సేకరణ లాగ్ (లక్ష్యం: 30+)',
+      'field_collect_subtitle':
+          'బృందం తీసిన నిజమైన పొలం ఫోటోల వివరాలను మాత్రమే నమోదు చేయండి; నకిలీ చిత్రాలను చేర్చవద్దు.',
+      'field_collect_progress': 'నమోదైన నిజమైన ఫోటోలు: {count} / 30 (మిగిలినవి {remaining})',
+      'field_collect_btn': 'ఈ ఫోటోను రిజిస్టర్‌లో నమోదు చేయండి',
+      'field_collect_export_btn': 'CSV రిజిస్టర్ కాపీ చేయండి',
+      'field_collect_saved_toast': 'పొలం ఫోటో వివరం ఆఫ్‌లైన్‌లో సేవ్ చేయబడింది.',
+      'field_collect_copied_toast': 'పొలం సేకరణ CSV కాపీ చేయబడింది.',
+      'field_collect_condition_hint': 'పొలంలో కనిపించిన స్థితి (ఉదా. ఆకు మచ్చ / ఆరోగ్యం)',
+      'field_collect_location_hint': 'జిల్లా / గ్రామం',
+      'field_collect_empty':
+          'ఇంకా 0 స్వయంగా తీసిన పొలం ఫోటోలు నమోదు కాలేదు (30 మిగిలి ఉన్నాయి).',
+      'severity_title': 'కనిపించే ఆకు వ్యాధి తీవ్రత అంచనా',
+      'severity_status_pending': 'నిపుణుల నిర్ధారణ పెండింగ్‌లో ఉంది',
+      'severity_body':
+          'తీవ్రత అంచనా ప్రస్తుతం ధృవీకరించబడిన సెగ్మెంటేషన్ మోడల్ మరియు నిపుణుల ప్రమాణాల కోసం పెండింగ్‌లో ఉంది. వర్గీకరణ స్కోర్ తీవ్రతగా ఉపయోగించబడదు.',
+      'severity_scope_note':
+          'ధృవీకరణ తర్వాత ప్రారంభించినప్పుడు కూడా ఇది ఫోటోలో కనిపించే ఆకు భాగానికి మాత్రమే వర్తిస్తుంది; మొత్తం పొలానికి కాదు.',
+      'field_select_title': 'పొలాన్ని ఎంచుకోండి లేదా కొత్తది సృష్టించండి',
+      'field_create_btn': 'కొత్త పొలం',
+      'field_name_label': 'పొలం పేరు',
+      'field_name_hint': 'ఉదా. ఉత్తర ప్లాట్ / తూర్పు పొలం',
+      'field_default_name': 'సాధారణ వ్యవసాయ ప్లాట్',
+      'field_notes_label': 'పొలం గమనికలు (ఐచ్ఛికం)',
+      'field_timeline_title': 'పొలం వారీ పరీక్షల టైమ్‌లైన్',
+      'field_compare_btn': 'పోల్చండి',
+      'field_compare_title': 'రికార్డుల పక్కపక్కనే పోలిక',
+      'field_compare_select_hint': 'పోల్చడానికి ఒకే పొలంలో 2 రికార్డులను ఎంచుకోండి.',
+      'field_compare_disclaimer':
+          'పోలిక రెండు వేర్వేరు ఆకు చిత్రాలను మాత్రమే చూపుతుంది; సంబంధం లేని ఆకులతో పొలం వ్యాధి పురోగతిని నిర్ధారించలేము.',
+      'filter_all_fields': 'అన్ని పొలాలు',
+      'filter_status_all': 'అన్ని స్థితులు',
+      'filter_status_supported': 'సరిపోలిన ఫలితం',
+      'filter_status_uncertain': 'అనిశ్చిత ఫాల్‌బ్యాక్',
+      'save_to_field_btn': 'పొలం చరిత్రలో సేవ్ చేయండి',
+      'saved_to_field_toast': 'ఎంచుకున్న పొలం చరిత్రలో సేవ్ చేయబడింది.',
+      'save_btn': 'సేవ్ చేయండి',
+      'model_version_label': 'మోడల్',
     },
   };
 }

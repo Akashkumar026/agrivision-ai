@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../diagnosis/domain/crop_type.dart';
 import '../../market/data/market_price_repository.dart';
@@ -208,31 +209,31 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
     final l10n = AppLocalizations.of(context);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeaderCard(l10n),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           _buildCropAndModeCard(l10n),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           _buildInputsCard(l10n),
           if (_validationErrorKey != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             _buildErrorBanner(l10n.t(_validationErrorKey!)),
           ],
           if (_currentResult != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
             _buildResultCard(l10n, _currentResult!),
           ],
           if (widget.marketRepository != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             _buildMarketReferenceCard(l10n),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           _buildSavedSection(l10n),
           if (_comparison != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
             _buildComparisonCard(l10n, _comparison!),
           ],
         ],

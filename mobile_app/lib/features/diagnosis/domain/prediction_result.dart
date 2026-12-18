@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
+import '../data/gradcam_generator.dart';
 import 'crop_type.dart';
+import 'severity_estimate.dart';
 
 enum QualityIssueCode {
   blurred,
@@ -76,6 +78,7 @@ class ClassScore {
     required this.crop,
     required this.diseaseDisplayName,
     required this.softmaxScore,
+    this.calibratedScore,
   });
 
   final int index;
@@ -83,6 +86,7 @@ class ClassScore {
   final CropType? crop;
   final String diseaseDisplayName;
   final double softmaxScore;
+  final double? calibratedScore;
 }
 
 class DiagnosisResult {
@@ -101,6 +105,10 @@ class DiagnosisResult {
     this.structuredReasons = const [],
     required this.inferenceMs,
     required this.withinCropScores,
+    this.calibratedConfidence,
+    this.temperatureUsed,
+    this.gradCamExplanation,
+    this.severityEstimate = const SeverityEstimate.pendingValidation(),
   });
 
   final CropType selectedCrop;
@@ -117,6 +125,12 @@ class DiagnosisResult {
   final List<UncertaintyReason> structuredReasons;
   final int inferenceMs;
   final List<ClassScore> withinCropScores;
+  final double? calibratedConfidence;
+  final double? temperatureUsed;
+  final GradCamExplanation? gradCamExplanation;
+  final SeverityEstimate severityEstimate;
+
+  bool get isHealthyPrediction => CropType.isHealthyLabel(topWithinCrop.rawLabel);
 }
 
 /// Pure inference post-processing and conservative uncertainty evaluator.
@@ -132,14 +146,28 @@ abstract final class DiagnosisEvaluator {
     return exps.map((e) => e / sum).toList();
   }
 
+  /// Applies post-hoc temperature scaling fitted on the validation set (`logits / T`).
+  /// Even after calibration, scores cannot guarantee correctness on out-of-distribution inputs.
+  static List<double> softmaxWithTemperature(
+    List<double> logits,
+    double temperature,
+  ) {
+    final safeTemp = temperature <= 0.05 ? 1.0 : temperature;
+    final scaled = logits.map((l) => l / safeTemp).toList();
+    return softmax(scaled);
+  }
+
   /// Evaluates raw 24-class logits with user-selected crop filtering and
-  /// conservative uncertainty checks (without pretending softmax is calibrated).
+  /// conservative uncertainty checks.
   static DiagnosisResult evaluate({
     required List<double> logits,
     required Map<int, String> idxToClass,
     required CropType selectedCrop,
     required ImageQualityReport qualityReport,
     required int inferenceMs,
+    double? temperature,
+    GradCamExplanation? gradCamExplanation,
+    SeverityEstimate severityEstimate = const SeverityEstimate.pendingValidation(),
   }) {
     if (logits.length != idxToClass.length) {
       throw ArgumentError(
@@ -155,6 +183,10 @@ abstract final class DiagnosisEvaluator {
     }
 
     final probs = softmax(logits);
+    final calibratedProbs =
+        (temperature != null && temperature > 0.05)
+            ? softmaxWithTemperature(logits, temperature)
+            : null;
     final allScores = <ClassScore>[];
     for (var i = 0; i < probs.length; i++) {
       final raw = idxToClass[i]!;
@@ -165,6 +197,7 @@ abstract final class DiagnosisEvaluator {
           crop: CropType.fromClassLabel(raw),
           diseaseDisplayName: CropType.formatDiseaseName(raw),
           softmaxScore: probs[i],
+          calibratedScore: calibratedProbs?[i],
         ),
       );
     }
@@ -265,6 +298,10 @@ abstract final class DiagnosisEvaluator {
       structuredReasons: structured,
       inferenceMs: inferenceMs,
       withinCropScores: cropScores,
+      calibratedConfidence: topWithin.calibratedScore,
+      temperatureUsed: temperature,
+      gradCamExplanation: gradCamExplanation,
+      severityEstimate: severityEstimate,
     );
   }
 }

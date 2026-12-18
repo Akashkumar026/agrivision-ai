@@ -1,22 +1,20 @@
 {
-  "model_name": "AgriVision AI MobileNetV3-Small",
-  "architecture": "mobilenet_v3_small",
-  "pretrained_backbone": "IMAGENET1K_V1",
+  "model_version": "v2_domain_generalized_3.0.0",
+  "architecture": "MobileNetV3-Small (Dual-Output: Logits + 7x7x576 ConvFeatures)",
   "num_classes": 24,
-  "input_size": 224,
   "input_layout": "NHWC",
-  "mean": [
-    0.485,
-    0.456,
-    0.406
-  ],
-  "std": [
-    0.229,
-    0.224,
-    0.225
-  ],
-  "color_space": "RGB",
   "recommended_android_model": "agrivision_mobilenetv3_small_fp16.tflite",
-  "fp32_model": "agrivision_mobilenetv3_small_fp32.tflite",
-  "fp16_model": "agrivision_mobilenetv3_small_fp16.tflite"
+  "classifier_head_weights": "classifier_head.bin",
+  "conv_features_shape": [
+    1,
+    7,
+    7,
+    576
+  ],
+  "hidden_dim": 1024,
+  "feature_dim": 576,
+  "temperature_global": 0.7432,
+  "test_accuracy_fp16": 0.9432,
+  "field_accuracy_global_fp16": 0.0408,
+  "field_ready": false
 }

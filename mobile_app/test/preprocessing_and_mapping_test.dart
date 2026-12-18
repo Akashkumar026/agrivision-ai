@@ -147,16 +147,36 @@ void main() {
         issues: [],
       );
 
-      // Clear Tomato prediction
+      // Clear Tomato prediction with Temperature Scaling
       final clearResult = DiagnosisEvaluator.evaluate(
         logits: [-2.0, -2.0, 5.0, -1.0],
         idxToClass: idxToClass,
         selectedCrop: CropType.tomato,
         qualityReport: goodQuality,
         inferenceMs: 25,
+        temperature: 0.7432,
       );
       expect(clearResult.isReliable, isTrue);
       expect(clearResult.topWithinCrop.rawLabel, 'tomato/early_blight');
+      expect(clearResult.isHealthyPrediction, isFalse);
+      expect(clearResult.temperatureUsed, closeTo(0.7432, 1e-4));
+      expect(clearResult.calibratedConfidence, isNotNull);
+      expect(
+        clearResult.calibratedConfidence!,
+        greaterThan(clearResult.topWithinCrop.softmaxScore),
+      );
+
+      // Healthy prediction flag verification
+      final healthyResult = DiagnosisEvaluator.evaluate(
+        logits: [-2.0, -2.0, -1.0, 5.0],
+        idxToClass: idxToClass,
+        selectedCrop: CropType.tomato,
+        qualityReport: goodQuality,
+        inferenceMs: 20,
+      );
+      expect(healthyResult.isHealthyPrediction, isTrue);
+      expect(CropType.isHealthyLabel('rice/healthy'), isTrue);
+      expect(CropType.isHealthyLabel('rice/leaf_blast'), isFalse);
 
       // Ambiguous margin within Tomato
       final ambiguousResult = DiagnosisEvaluator.evaluate(

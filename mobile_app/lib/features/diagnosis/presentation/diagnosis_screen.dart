@@ -6,13 +6,21 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/agri_widgets.dart';
+import '../../home/presentation/home_screen.dart';
+import '../../records/data/field_history_repository.dart';
+import '../../records/domain/field_record_models.dart';
 import '../data/disease_classifier.dart';
 import '../data/image_preprocessor.dart';
 import '../data/screening_history_repository.dart';
 import '../domain/crop_type.dart';
 import '../domain/prediction_result.dart';
-import '../../home/presentation/home_screen.dart';
+import 'widgets/field_collection_card.dart';
+import 'widgets/gradcam_heatmap_card.dart';
+import 'widgets/severity_pending_card.dart';
 
 typedef ImageBytesPicker = Future<Uint8List?> Function(ImageSource source);
 typedef CameraPermissionRequester = Future<bool> Function();
@@ -24,6 +32,7 @@ class DiagnosisScreen extends StatefulWidget {
     super.key,
     this.classifier,
     this.historyRepository,
+    this.fieldHistoryRepository,
     this.imageBytesPicker,
     this.cameraPermissionRequester,
     this.selectedCrop = CropType.tomato,
@@ -36,6 +45,7 @@ class DiagnosisScreen extends StatefulWidget {
 
   final DiseaseClassifier? classifier;
   final ScreeningHistoryRepository? historyRepository;
+  final FieldHistoryRepository? fieldHistoryRepository;
   final ImageBytesPicker? imageBytesPicker;
   final CameraPermissionRequester? cameraPermissionRequester;
   final CropType selectedCrop;
@@ -53,7 +63,9 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   late final DiseaseClassifier _classifier;
   late final bool _ownsClassifier;
   late final ScreeningHistoryRepository _historyRepository;
+  late final FieldHistoryRepository _fieldHistoryRepository;
   final ImagePicker _picker = ImagePicker();
+  final TextEditingController _notesCtrl = TextEditingController();
 
   late CropType _selectedCrop;
   bool _initializingModel = true;
@@ -61,9 +73,13 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
 
   bool _processingImage = false;
   Uint8List? _selectedImageBytes;
+  String? _selectedImagePath;
   DiagnosisResult? _result;
   _LocalizedErrorBuilder? _imageErrorBuilder;
   List<ScreeningHistoryRecord> _history = const [];
+  List<FieldProfile> _fields = const [];
+  FieldProfile? _selectedField;
+  bool _savedToField = false;
 
   @override
   void initState() {
@@ -73,8 +89,132 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     _classifier = widget.classifier ?? LiteRtDiseaseClassifier();
     _historyRepository =
         widget.historyRepository ?? LocalScreeningHistoryRepository();
+    _fieldHistoryRepository =
+        widget.fieldHistoryRepository ?? LocalFieldHistoryRepository();
     _initModel();
     _loadHistory();
+    _loadFields();
+  }
+
+  Future<void> _loadFields() async {
+    try {
+      final loaded = await _fieldHistoryRepository.loadFields();
+      if (!mounted || loaded.isEmpty) return;
+      setState(() {
+        _fields = loaded;
+        _selectedField ??= loaded.first;
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _showCreateFieldDialog(AppLocalizations l10n) async {
+    final nameCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+    var dialogCrop = _selectedCrop;
+    final created = await showDialog<FieldProfile>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Text(l10n.t('field_create_btn')),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameCtrl,
+                  decoration: InputDecoration(
+                    labelText: l10n.t('field_name_label'),
+                    hintText: l10n.t('field_name_hint'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<CropType>(
+                  initialValue: dialogCrop,
+                  items: CropType.values
+                      .map(
+                        (c) => DropdownMenuItem(
+                          value: c,
+                          child: Text(l10n.cropName(c)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (c) {
+                    if (c != null) setDialogState(() => dialogCrop = c);
+                  },
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: notesCtrl,
+                  decoration: InputDecoration(
+                    labelText: l10n.t('field_notes_label'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(l10n.t('cancel_btn')),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final cleanName = nameCtrl.text.trim();
+                if (cleanName.isEmpty) return;
+                final now = DateTime.now();
+                Navigator.of(ctx).pop(
+                  FieldProfile(
+                    fieldId: 'fld_${now.microsecondsSinceEpoch}',
+                    fieldName: cleanName,
+                    primaryCrop: dialogCrop,
+                    createdAt: now,
+                    notes: notesCtrl.text.trim(),
+                  ),
+                );
+              },
+              child: Text(l10n.t('save_btn')),
+            ),
+          ],
+        ),
+      ),
+    );
+    nameCtrl.dispose();
+    notesCtrl.dispose();
+    if (created == null) return;
+    await _fieldHistoryRepository.saveField(created);
+    await _loadFields();
+    if (!mounted) return;
+    setState(() {
+      _selectedField = created;
+      _selectedCrop = created.primaryCrop;
+    });
+    widget.onCropChanged?.call(created.primaryCrop);
+  }
+
+  Future<void> _saveCurrentToFieldHistory(
+    AppLocalizations l10n,
+    DiagnosisResult result,
+  ) async {
+    final activeField = _selectedField ??
+        FieldProfile(
+          fieldId: LocalFieldHistoryRepository.defaultLegacyFieldId,
+          fieldName: l10n.t('field_default_name'),
+          primaryCrop: _selectedCrop,
+          createdAt: DateTime(2026, 1, 1),
+        );
+    final rec = FieldScreeningRecord.fromDiagnosis(
+      field: activeField,
+      result: result,
+      imageRefPath: _selectedImagePath,
+      notes: _notesCtrl.text.trim(),
+    );
+    await _fieldHistoryRepository.saveRecord(rec);
+    await widget.onRecordsChanged?.call();
+    if (!mounted) return;
+    setState(() => _savedToField = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.t('saved_to_field_toast'))),
+    );
   }
 
   Future<void> _loadHistory() async {
@@ -161,6 +301,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
 
   @override
   void dispose() {
+    _notesCtrl.dispose();
     if (_ownsClassifier) {
       _classifier.dispose();
     }
@@ -186,9 +327,11 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     return false;
   }
 
-  Future<Uint8List?> _pickBytes(ImageSource source) async {
+  Future<(Uint8List, String?)?> _pickImageData(ImageSource source) async {
     if (widget.imageBytesPicker != null) {
-      return widget.imageBytesPicker!(source);
+      final b = await widget.imageBytesPicker!(source);
+      if (b == null) return null;
+      return (b, null);
     }
     final xfile = await _picker.pickImage(
       source: source,
@@ -197,7 +340,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
       imageQuality: 95,
     );
     if (xfile == null) return null;
-    return xfile.readAsBytes();
+    return (await xfile.readAsBytes(), xfile.path);
   }
 
   Future<void> _handlePickImage(ImageSource source) async {
@@ -220,12 +363,14 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
 
     setState(() => _processingImage = true);
     try {
-      final bytes = await _pickBytes(source);
-      if (bytes == null) {
+      final picked = await _pickImageData(source);
+      if (picked == null) {
         if (!mounted) return;
         setState(() => _processingImage = false);
         return;
       }
+      final bytes = picked.$1;
+      final imgPath = picked.$2;
       final result = await _classifier.classifyImageBytes(
         bytes,
         selectedCrop: _selectedCrop,
@@ -233,7 +378,9 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
       if (!mounted) return;
       setState(() {
         _selectedImageBytes = bytes;
+        _selectedImagePath = imgPath;
         _result = result;
+        _savedToField = false;
         _processingImage = false;
       });
       await _recordScreening(result);
@@ -241,7 +388,9 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
       if (!mounted) return;
       setState(() {
         _selectedImageBytes = null;
+        _selectedImagePath = null;
         _result = null;
+        _savedToField = false;
         _imageErrorBuilder = (l10n) => l10n.invalidImageError(e);
         _processingImage = false;
       });
@@ -249,6 +398,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
       if (!mounted) return;
       setState(() {
         _result = null;
+        _savedToField = false;
         _imageErrorBuilder = (l10n) => '${l10n.t('analyze_failed')}: $e';
         _processingImage = false;
       });
@@ -284,8 +434,11 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   void _resetSelection() {
     setState(() {
       _selectedImageBytes = null;
+      _selectedImagePath = null;
       _result = null;
       _imageErrorBuilder = null;
+      _savedToField = false;
+      _notesCtrl.clear();
     });
   }
 
@@ -310,39 +463,158 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     final l10n = AppLocalizations.of(context);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildModelStatusBanner(l10n),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
+          _buildFieldSelectorCard(l10n),
+          const SizedBox(height: AppSpacing.md),
           _buildCropSelectorCard(l10n),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           _buildCaptureCard(l10n),
           if (_imageErrorBuilder != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
             _buildErrorCard(_imageErrorBuilder!(l10n)),
           ],
           if (_processingImage) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             const Center(child: CircularProgressIndicator()),
           ],
           if (_selectedImageBytes != null && !_processingImage) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
             _buildPreviewCard(l10n),
           ],
           if (_result != null && !_processingImage) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
             _buildQualityCard(l10n, _result!.qualityReport),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
             _result!.isReliable
                 ? _buildSupportedResultCard(l10n, _result!)
                 : _buildUncertaintyFallbackCard(context, l10n, _result!),
+            if (_selectedImageBytes != null &&
+                _result!.gradCamExplanation != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              GradCamHeatmapCard(
+                originalImageBytes: _selectedImageBytes!,
+                explanation: _result!.gradCamExplanation!,
+                l10n: l10n,
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            SeverityPendingCard(
+              severity: _result!.severityEstimate,
+              l10n: l10n,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            _buildSaveToFieldCard(l10n, _result!),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
+          FieldCollectionCard(
+            selectedCrop: _selectedCrop,
+            hasImageSelected: _selectedImageBytes != null,
+            suggestedCondition: _result != null
+                ? _result!.topWithinCrop.diseaseDisplayName
+                : '',
+          ),
+          const SizedBox(height: AppSpacing.md),
           _buildHistoryCard(context, l10n),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           _buildLimitationNoticeCard(l10n),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFieldSelectorCard(AppLocalizations l10n) {
+    final fields = _fields;
+    final activeId = _selectedField?.fieldId ??
+        (fields.isNotEmpty ? fields.first.fieldId : null);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          children: [
+            const Icon(Icons.landscape_outlined, color: AppTheme.forestGreen, size: 18),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: fields.isEmpty
+                  ? Text(
+                      l10n.t('field_default_name'),
+                      style: AppTypography.bodyMuted,
+                    )
+                  : DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: activeId,
+                        isExpanded: true,
+                        isDense: true,
+                        items: fields
+                            .map(
+                              (f) => DropdownMenuItem(
+                                value: f.fieldId,
+                                child: Text(
+                                  '${f.fieldName} (${l10n.cropName(f.primaryCrop)})',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (fid) {
+                          if (fid == null) return;
+                          final picked =
+                              fields.firstWhere((f) => f.fieldId == fid);
+                          setState(() => _selectedField = picked);
+                          if (picked.primaryCrop != _selectedCrop) {
+                            _reanalyzeForCrop(picked.primaryCrop);
+                          }
+                        },
+                      ),
+                    ),
+            ),
+            TextButton(
+              onPressed: () => _showCreateFieldDialog(l10n),
+              child: Text(l10n.t('field_create_btn')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSaveToFieldCard(AppLocalizations l10n, DiagnosisResult r) {
+    final activeFieldName =
+        _selectedField?.fieldName ?? l10n.t('field_default_name');
+    return AgriSectionCard(
+      title: l10n.t('save_to_field_btn'),
+      icon: Icons.bookmark_add_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${l10n.t('field_name_label')}: $activeFieldName (${l10n.cropName(r.selectedCrop)})',
+            style: AppTypography.bodyMuted,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _notesCtrl,
+            decoration: InputDecoration(
+              isDense: true,
+              labelText: l10n.t('field_notes_label'),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AgriPrimaryButton(
+            label: _savedToField
+                ? l10n.t('saved_to_field_toast')
+                : l10n.t('save_to_field_btn'),
+            icon: _savedToField ? Icons.check_circle_outline : Icons.save_outlined,
+            onPressed: _savedToField
+                ? null
+                : () => _saveCurrentToFieldHistory(l10n, r),
+          ),
         ],
       ),
     );
@@ -663,6 +935,33 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               ],
             ),
             const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: r.isHealthyPrediction
+                    ? AppTheme.paleGreen
+                    : AppTheme.mutedGoldBg,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: r.isHealthyPrediction
+                      ? AppTheme.forestGreen.withValues(alpha: 0.4)
+                      : AppTheme.mutedGold.withValues(alpha: 0.6),
+                ),
+              ),
+              child: Text(
+                r.isHealthyPrediction
+                    ? l10n.t('healthy_status_badge')
+                    : l10n.t('diseased_status_badge'),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: r.isHealthyPrediction
+                      ? AppTheme.forestGreen
+                      : AppTheme.textPrimary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(
               l10n.diseaseLabel(r.topWithinCrop.rawLabel),
               style: const TextStyle(
@@ -676,6 +975,13 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               l10n.modelScoreSummary(r),
               style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
             ),
+            if (r.calibratedConfidence != null) ...[
+              const SizedBox(height: 3),
+              Text(
+                l10n.calibratedScoreSummary(r),
+                style: const TextStyle(fontSize: 12, color: AppTheme.forestGreen),
+              ),
+            ],
             if (r.secondWithinCrop != null) ...[
               const SizedBox(height: 4),
               Text(

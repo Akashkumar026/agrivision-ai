@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/cache/controlled_cache_store.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../diagnosis/domain/crop_type.dart';
 import '../data/hybrid_knowledge_repository.dart';
 import '../data/knowledge_base_repository.dart';
@@ -163,46 +165,38 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
     final diseases = data.diseasesForCrop(widget.selectedCrop);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeaderBanner(l10n),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
           _buildProvenanceCard(l10n, data),
           if (l10n.langCode != 'en') ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             _buildTranslationNotice(l10n),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           _buildCropSelector(l10n),
           if (cropGuide != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
             _buildCropOverviewCard(l10n, data, cropGuide),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           Text(
             l10n.t('kb_diseases_header'),
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
-            ),
+            style: AppTypography.sectionTitle,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           ...diseases.map((d) => _buildDiseaseCard(context, l10n, data, d)),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           Text(
             l10n.t('kb_procedures_header'),
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
-            ),
+            style: AppTypography.sectionTitle,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           ...data.procedures.map((p) => _buildProcedureCard(l10n, data, p)),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           OutlinedButton.icon(
             onPressed: () => _showExpertDialog(context, l10n),
             icon: const Icon(Icons.support_agent_outlined),

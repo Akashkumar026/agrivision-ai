@@ -1,0 +1,249 @@
+{
+  "model_version": "v2_domain_generalized",
+  "temperature_global": 0.7432,
+  "test_split": {
+    "samples": 2797,
+    "accuracy": 0.9432,
+    "macro_precision": 0.9131,
+    "macro_recall": 0.9057,
+    "macro_f1": 0.9065,
+    "weighted_f1": 0.9417,
+    "ece_uncalibrated": 0.05018,
+    "ece_calibrated": 0.00604
+  },
+  "field_eval": {
+    "total_samples": 110,
+    "supported_samples": 49,
+    "supported_global_correct": 2,
+    "supported_global_accuracy": 0.0408,
+    "supported_within_crop_correct": 6,
+    "supported_within_crop_accuracy": 0.1224,
+    "ood_samples": 61,
+    "ood_high_calibrated_conf_ge_0_70": 30,
+    "per_class": {
+      "chilli/healthy": {
+        "support": 6,
+        "global_correct": 0,
+        "within_crop_correct": 0,
+        "global_acc": 0.0,
+        "within_crop_acc": 0.0,
+        "top_global_preds": {
+          "groundnut/early_leaf_spot": 2,
+          "tomato/late_blight": 1,
+          "groundnut/nutrition_deficiency": 1
+        },
+        "top_within_preds": {
+          "chilli/mites_and_thrips": 3,
+          "chilli/nutritional_deficiency": 1,
+          "chilli/powdery_mildew": 1
+        }
+      },
+      "groundnut/healthy": {
+        "support": 5,
+        "global_correct": 0,
+        "within_crop_correct": 0,
+        "global_acc": 0.0,
+        "within_crop_acc": 0.0,
+        "top_global_preds": {
+          "groundnut/late_leaf_spot": 2,
+          "groundnut/early_leaf_spot": 1,
+          "groundnut/nutrition_deficiency": 1
+        },
+        "top_within_preds": {
+          "groundnut/late_leaf_spot": 2,
+          "groundnut/early_leaf_spot": 1,
+          "groundnut/nutrition_deficiency": 1
+        }
+      },
+      "radish/healthy": {
+        "support": 2,
+        "global_correct": 0,
+        "within_crop_correct": 0,
+        "global_acc": 0.0,
+        "within_crop_acc": 0.0,
+        "top_global_preds": {
+          "groundnut/early_leaf_spot": 1,
+          "groundnut/late_leaf_spot": 1
+        },
+        "top_within_preds": {
+          "radish/downy_mildew": 1,
+          "radish/black_leaf_spot": 1
+        }
+      },
+      "rice/healthy": {
+        "support": 16,
+        "global_correct": 0,
+        "within_crop_correct": 3,
+        "global_acc": 0.0,
+        "within_crop_acc": 0.1875,
+        "top_global_preds": {
+          "rice/neck_blast": 4,
+          "groundnut/rust": 3,
+          "groundnut/nutrition_deficiency": 3
+        },
+        "top_within_preds": {
+          "rice/neck_blast": 13,
+          "rice/healthy": 3
+        }
+      },
+      "rice/leaf_blast": {
+        "support": 5,
+        "global_correct": 2,
+        "within_crop_correct": 2,
+        "global_acc": 0.4,
+        "within_crop_acc": 0.4,
+        "top_global_preds": {
+          "rice/leaf_blast": 2,
+          "groundnut/early_leaf_spot": 1,
+          "groundnut/rust": 1
+        },
+        "top_within_preds": {
+          "rice/neck_blast": 3,
+          "rice/leaf_blast": 2
+        }
+      },
+      "tomato/early_blight": {
+        "support": 2,
+        "global_correct": 0,
+        "within_crop_correct": 0,
+        "global_acc": 0.0,
+        "within_crop_acc": 0.0,
+        "top_global_preds": {
+          "groundnut/early_leaf_spot": 2
+        },
+        "top_within_preds": {
+          "tomato/healthy": 1,
+          "tomato/late_blight": 1
+        }
+      },
+      "tomato/healthy": {
+        "support": 11,
+        "global_correct": 0,
+        "within_crop_correct": 1,
+        "global_acc": 0.0,
+        "within_crop_acc": 0.0909,
+        "top_global_preds": {
+          "groundnut/late_leaf_spot": 4,
+          "groundnut/early_leaf_spot": 4,
+          "groundnut/healthy": 2
+        },
+        "top_within_preds": {
+          "tomato/late_blight": 4,
+          "tomato/early_blight": 3,
+          "tomato/bacterial_spot": 2
+        }
+      },
+      "tomato/late_blight": {
+        "support": 2,
+        "global_correct": 0,
+        "within_crop_correct": 0,
+        "global_acc": 0.0,
+        "within_crop_acc": 0.0,
+        "top_global_preds": {
+          "groundnut/late_leaf_spot": 2
+        },
+        "top_within_preds": {
+          "tomato/healthy": 2
+        }
+      }
+    },
+    "sample_failures": [
+      {
+        "image_path": "datasets/processed_field_eval/chilli/healthy/chilli_healthy_00001.jpg",
+        "true_label": "chilli/healthy",
+        "pred_global": "tomato/late_blight",
+        "pred_within_crop": "chilli/mites_and_thrips",
+        "calibrated_global_conf": 0.2398,
+        "within_margin": 0.1874
+      },
+      {
+        "image_path": "datasets/processed_field_eval/chilli/healthy/chilli_healthy_00002.jpg",
+        "true_label": "chilli/healthy",
+        "pred_global": "groundnut/early_leaf_spot",
+        "pred_within_crop": "chilli/mites_and_thrips",
+        "calibrated_global_conf": 0.5687,
+        "within_margin": 0.0594
+      },
+      {
+        "image_path": "datasets/processed_field_eval/chilli/healthy/chilli_healthy_00003.jpg",
+        "true_label": "chilli/healthy",
+        "pred_global": "groundnut/early_leaf_spot",
+        "pred_within_crop": "chilli/mites_and_thrips",
+        "calibrated_global_conf": 0.5824,
+        "within_margin": 0.9866
+      },
+      {
+        "image_path": "datasets/processed_field_eval/chilli/healthy/chilli_healthy_00004.jpg",
+        "true_label": "chilli/healthy",
+        "pred_global": "groundnut/nutrition_deficiency",
+        "pred_within_crop": "chilli/nutritional_deficiency",
+        "calibrated_global_conf": 0.6636,
+        "within_margin": 0.0865
+      },
+      {
+        "image_path": "datasets/processed_field_eval/chilli/healthy/chilli_healthy_00005.jpg",
+        "true_label": "chilli/healthy",
+        "pred_global": "tomato/healthy",
+        "pred_within_crop": "chilli/powdery_mildew",
+        "calibrated_global_conf": 0.7622,
+        "within_margin": 0.3444
+      },
+      {
+        "image_path": "datasets/processed_field_eval/chilli/healthy/chilli_healthy_00006.jpg",
+        "true_label": "chilli/healthy",
+        "pred_global": "rice/neck_blast",
+        "pred_within_crop": "chilli/cercospora_leaf_spot",
+        "calibrated_global_conf": 0.6007,
+        "within_margin": 0.3853
+      },
+      {
+        "image_path": "datasets/processed_field_eval/groundnut/healthy/groundnut_healthy_00001.jpg",
+        "true_label": "groundnut/healthy",
+        "pred_global": "groundnut/early_leaf_spot",
+        "pred_within_crop": "groundnut/early_leaf_spot",
+        "calibrated_global_conf": 0.8439,
+        "within_margin": 0.7826
+      },
+      {
+        "image_path": "datasets/processed_field_eval/groundnut/healthy/groundnut_healthy_00002.jpg",
+        "true_label": "groundnut/healthy",
+        "pred_global": "groundnut/nutrition_deficiency",
+        "pred_within_crop": "groundnut/nutrition_deficiency",
+        "calibrated_global_conf": 0.9914,
+        "within_margin": 0.9899
+      },
+      {
+        "image_path": "datasets/processed_field_eval/groundnut/healthy/groundnut_healthy_00003.jpg",
+        "true_label": "groundnut/healthy",
+        "pred_global": "groundnut/late_leaf_spot",
+        "pred_within_crop": "groundnut/late_leaf_spot",
+        "calibrated_global_conf": 0.8409,
+        "within_margin": 0.7997
+      },
+      {
+        "image_path": "datasets/processed_field_eval/groundnut/healthy/groundnut_healthy_00004.jpg",
+        "true_label": "groundnut/healthy",
+        "pred_global": "tomato/bacterial_spot",
+        "pred_within_crop": "groundnut/rust",
+        "calibrated_global_conf": 0.3749,
+        "within_margin": 0.4548
+      },
+      {
+        "image_path": "datasets/processed_field_eval/groundnut/healthy/groundnut_healthy_00005.jpg",
+        "true_label": "groundnut/healthy",
+        "pred_global": "groundnut/late_leaf_spot",
+        "pred_within_crop": "groundnut/late_leaf_spot",
+        "calibrated_global_conf": 0.998,
+        "within_margin": 0.9995
+      },
+      {
+        "image_path": "datasets/processed_field_eval/rice/leaf_blast/rice_leaf_blast_00001.jpg",
+        "true_label": "rice/leaf_blast",
+        "pred_global": "groundnut/early_leaf_spot",
+        "pred_within_crop": "rice/neck_blast",
+        "calibrated_global_conf": 0.3433,
+        "within_margin": 0.1068
+      }
+    ]
+  }
+}

@@ -11,9 +11,9 @@ AgriVision AI is an offline-first Android application with hybrid online synchro
 1. **Home Dashboard (`Home`)**:
    - Non-blocking launch displaying live **Online / Offline** status, **last successful sync timestamp**, **on-device AI model readiness**, quick-launch workflow cards, and live/cached **Open-Meteo (`CC BY 4.0`) Weather & Deterministic Crop Advisories**.
 2. **Offline Leaf Screening (`Leaf Screening`)**:
-   - On-device LiteRT (`flutter_litert`) inference using quantized Float16 `MobileNetV3-Small` (`24` verified crop/disease classes, `2.98 MB`).
+   - On-device LiteRT (`flutter_litert`) inference using dual-output quantized Float16 `MobileNetV3-Small` (`v2_domain_generalized_3.0.0`, `24` verified crop/disease classes, `2.98 MB`), paired with **on-device analytical Grad-CAM (`7x7` attention overlay)**, interactive opacity slider & comparison toggle, and post-hoc **Temperature Scaling (`T = 0.7432`)**.
    - Camera & gallery image selection with local image quality checks (Laplacian sharpness, brightness/exposure, foliage visibility) executed in a background Dart `Isolate`.
-   - User-provided 5-crop filtering and a **conservative uncertainty fallback** that avoids unverified diagnoses.
+   - Responsible pending-validation **Severity Estimation Card** (disables fake percentages until segmentation masks are validated), user-provided 5-crop filtering, and a **conservative uncertainty fallback** that avoids unverified diagnoses.
 3. **Verified Farmer Assistance (`Farmer Guide`)**:
    - `100%` offline structured knowledge base (`crops`, `diseases`, `remedies`, `procedures`, `sources`, `translations`) backed by **TNAU Agritech Portal**, **ICAR**, **NHB**, and **CIB&RC / DPPQS**, with optional online reviewed updates (`HybridKnowledgeBaseRepository`), source URL/review date attribution, and online-only cache clearing.
    - Strict separation between educational guidance and automated screening; chemical guidance enforces expert / approved product-label verification (`"Chemical recommendation requires verification from an agricultural expert or approved product label."`).
@@ -69,16 +69,16 @@ agrivision-ai/
 
 ---
 
-## 4. Download & Install Android APK (`v3.0.0`)
+## 4. Download & Install Android APK (`v4.0.0`)
 
-1. Download **`AgriVision-AI-v3.0.0.apk`** from the GitHub Release page:
-   - **GitHub Release**: https://github.com/Akashkumar026/agrivision-ai/releases/tag/v3.0.0
-   - **Direct Asset**: `AgriVision-AI-v3.0.0.apk` (`87,338,447` bytes / `83.3 MB`)
-   - **SHA-256**: `8B2BFE7E69AF91D6CFC64E78EE3E35CD45C9D7BA73BF889EE013B397985EFD25`
+1. Download **`AgriVision-AI-v4.0.0.apk`** from the GitHub Release page:
+   - **GitHub Release**: https://github.com/Akashkumar026/agrivision-ai/releases/tag/v4.0.0
+   - **Direct Asset**: `AgriVision-AI-v4.0.0.apk` (`90,545,180` bytes / `86.35 MiB`)
+   - **SHA-256**: `4F091F3C0D0552CD35D9A6F5C66E40CE20A2BAAA04D23A38F0B9EA7E1F7C87E0`
 2. Note: The release APK is currently signed with debug keys for testing/distribution (release keystore signing is not configured in `build.gradle.kts`).
 3. On Android, open the downloaded APK and allow installation from your browser/file manager when prompted, or install via ADB:
    ```powershell
-   adb install -r AgriVision-AI-v3.0.0.apk
+   adb install -r AgriVision-AI-v4.0.0.apk
    ```
 
 ---
@@ -111,19 +111,19 @@ cd agrivision-ai/ai_engine
 
 ---
 
-## 6. Testing Results Summary (`v3.0.0+3`)
+## 6. Testing Results Summary (`v4.0.0+4`)
 
 - **`flutter analyze`**: `No issues found!`
-- **`flutter test`**: **`37 / 37` passed** (end-to-end 5-tab workflow, online ↔ offline transitions, `ControlledCacheStore` expiry/corruption/LRU/isolation, `SyncCoordinator` dedup/backoff/cancel/queue, Open-Meteo weather & AGMARKNET market repos, `320×568` & `412×915` overflow checks across EN/TA/HI/TE, locale & history persistence, delete confirmations, isolate preprocessing, full 4-language offline KB & chemical safety, cost calculation & storage, uncertainty fallback)
+- **`flutter test`**: **`49 / 49` passed** (Grad-CAM asset/math/overlay & slider UI, severity pending & segmentation guards, `0 / 30` team field photo register workflow, field-wise history/timeline/comparison & idempotent migration, temperature scaling & healthy vs diseased checks, end-to-end 5-tab workflow, online ↔ offline sync & cache isolation, `320×568` & `412×915` layout checks across EN/TA/HI/TE, full offline KB & chemical safety, cost estimator & AGMARKNET isolation)
 - **Backend `pytest`**: **`5 / 5` passed** (health, KB sync + chemical safety gate, `provider_unconfigured` fallback without fake data, negative price validation, Open-Meteo advisories & timeout fallback, rate limiting)
-- **Model Parity (TFLite FP16 vs PyTorch on `n = 2,797` test images)**: `99.96%` agreement, `94.53%` test accuracy, `0.9178` macro F1.
+- **Model Parity (v2 Dual-Output TFLite FP16 vs PyTorch on `n = 2,797` test images)**: `99.86%` agreement, `94.32%` test accuracy, `0.9068` macro F1, calibrated ECE `0.00604` (`T = 0.7432`).
 - **Physical Android Handset Testing**: Pending (no physical phone connected via ADB during verification).
 
 ---
 
 ## 7. Known Model & Content Limitations (Important)
 
-- **Severe Field Domain Gap (`0.00%` Field Accuracy)**: On `49` supported wide-angle field images from `DigiGreen/Crop_Disease_Images`, the trained model achieved **`0.00%` accuracy** due to close-up/laboratory vs. wide-field domain shift. **The classifier is NOT field-ready** and must only be treated as an experimental close-up screening aid.
-- **Uncalibrated Softmax**: Raw softmax scores can be high on out-of-distribution inputs and are not calibrated probabilities.
-- **Full Translation Review**: All UI controls, error/quality/uncertainty messages, 24 class labels, and Knowledge Base crop/disease/remedy/procedure content are translated offline into EN, TA, HI, and TE (retaining scientific Latin pathogen names); formal agronomic proofreading by regional agricultural universities is recommended.
-- **Chemical Label Verification**: No CIB&RC product-label database is bundled; all chemical entries enforce expert or approved-label verification.
+- **Severe Field Domain Gap (`4.08%` v2 / `0.00%` v1 Field Accuracy)**: On `49` supported wide-angle field images from `DigiGreen/Crop_Disease_Images`, v1 achieved `0.00%` and domain-generalized v2 achieved **`4.08%` global (`12.24%` within-crop)** accuracy due to lab-to-field domain shift. **The classifier is NOT field-ready** and remains gated behind conservative fallbacks and disclosures.
+- **Self-Taken Field Dataset (`0 / 30` Photos Collected)**: Zero genuine team-captured field photographs exist yet (`30` remaining); logging register and workflow are ready for collection.
+- **Severity Estimation & OOD Limits**: Visible-leaf severity estimation stays in `pendingValidation` until lesion segmentation masks exist; temperature calibration (`T = 0.7432`) calibrates in-distribution ECE but `49.2%` of OOD field samples still receive `>= 0.70` scores.
+- **Full Translation Review & Chemical Verification**: UI strings and KB guidance are localized across EN, TA, HI, and TE (agronomic peer review recommended), and all chemical recommendations require approved product-label verification.

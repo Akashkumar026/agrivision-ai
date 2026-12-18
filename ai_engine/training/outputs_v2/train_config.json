@@ -1,0 +1,27 @@
+{
+  "model_name": "mobilenet_v3_small",
+  "use_pretrained": true,
+  "num_classes": 24,
+  "input_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "batch_size": 64,
+  "num_epochs": 8,
+  "learning_rate": 0.0006,
+  "weight_decay": 0.0002,
+  "early_stopping_patience": 3,
+  "selection_metric": "val_macro_f1",
+  "use_class_weights": true,
+  "max_class_weight": 3.0,
+  "random_seed": 42,
+  "num_workers": 4,
+  "augmentation": "FieldBackgroundAugmenter+MultiScale+LabelSmooth0.05"
+}
