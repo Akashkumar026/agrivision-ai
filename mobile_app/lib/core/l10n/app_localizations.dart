@@ -1,0 +1,332 @@
+import 'package:flutter/material.dart';
+
+import '../../features/diagnosis/domain/crop_type.dart';
+
+/// Complete UI localization for English (en), Tamil (ta), Hindi (hi), and Telugu (te).
+class AppLocalizations {
+  const AppLocalizations(this.locale);
+
+  final Locale locale;
+
+  static const List<Locale> supportedLocales = [
+    Locale('en'),
+    Locale('ta'),
+    Locale('hi'),
+    Locale('te'),
+  ];
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        const AppLocalizations(Locale('en'));
+  }
+
+  String get langCode =>
+      _strings.containsKey(locale.languageCode) ? locale.languageCode : 'en';
+
+  String t(String key) =>
+      _strings[langCode]?[key] ?? _strings['en']![key] ?? key;
+
+  String cropName(CropType crop) => t('crop_${crop.id}');
+
+  static String languageDisplayName(String code) {
+    switch (code) {
+      case 'ta':
+        return 'தமிழ்';
+      case 'hi':
+        return 'हिन्दी';
+      case 'te':
+        return 'తెలుగు';
+      default:
+        return 'English';
+    }
+  }
+
+  static const Map<String, Map<String, String>> _strings = {
+    'en': {
+      'app_name': 'AgriVision AI',
+      'offline_badge': 'OFFLINE',
+      'nav_screening': 'Leaf Screening',
+      'nav_assistance': 'Farmer Guide',
+      'language_label': 'Language',
+      'model_loading': 'Loading offline AI model...',
+      'model_unavailable': 'Offline Model Unavailable',
+      'retry_load': 'Retry Load',
+      'model_ready': 'On-device model ready',
+      'select_crop_title': '1. Select Crop (User-Provided)',
+      'select_crop_hint':
+          'Crop selection is user-provided information used to filter the verified 24-class model outputs. The app does not automatically guarantee the image matches this crop.',
+      'capture_title': '2. Capture or Choose Leaf Photo',
+      'capture_guide':
+          'Capture a clear, well-lit close-up of a single leaf. Avoid distant whole-plant shots, heavy shadows, or multiple overlapping leaves.',
+      'camera_btn': 'Camera',
+      'gallery_btn': 'Gallery',
+      'selected_image': 'Selected Image',
+      'retake_btn': 'Retake',
+      'quality_title': 'Local Image Quality Check',
+      'screening_result_title': 'Screening Result',
+      'softmax_caution':
+          'Note: Softmax scores are un-calibrated model outputs and do not guarantee accuracy on field photos. Never apply treatment solely from a model score; verify with an agricultural expert.',
+      'uncertain_title': 'Uncertain Prediction — Safe Fallback',
+      'uncertainty_fallback':
+          'Unable to identify the disease reliably. Please capture a clear close-up image or consult an agricultural expert.',
+      'retake_other_btn': 'Retake / Choose Another Image',
+      'open_crop_guide_btn': 'Open General Crop Education',
+      'consult_expert_btn': 'Consult Agricultural Expert',
+      'field_limitation_notice':
+          'Research model trained primarily on close-up and laboratory leaf images. Wide-angle field photos showed 0% accuracy in validation due to domain shift; scores are un-calibrated model outputs, not confirmed diagnoses.',
+      'kb_title': 'Offline Farmer Assistance & Crop Guide',
+      'kb_subtitle':
+          'Verified educational guidance stored offline. Select a crop to review prevention, symptoms, and safe management.',
+      'kb_offline_badge': 'Stored Offline',
+      'kb_educational_banner':
+          'Educational Reference Only: This guide is separate from automated camera screening and does not replace confirmation by a local agronomist or KVK.',
+      'kb_translation_notice_partial':
+          'Translation notice: Navigation, crop summaries, and safety warnings are translated; detailed technical disease notes remain in English pending agronomic translation review.',
+      'kb_overview': 'Crop Overview',
+      'kb_prevention': 'Prevention Practices',
+      'kb_farming_tips': 'General Farming Tips',
+      'kb_diseases_header': 'Common Diseases & Educational Management',
+      'kb_procedures_header': 'Field & Photo Procedures',
+      'kb_symptoms': 'Symptoms',
+      'kb_cause': 'Cause',
+      'kb_natural_mgmt': 'Natural & Cultural Management',
+      'kb_biological_mgmt': 'Biological Management',
+      'kb_chemical_mgmt': 'Chemical Guidance',
+      'kb_chemical_safety':
+          'Chemical recommendation requires verification from an agricultural expert or approved product label.',
+      'kb_sources': 'Verified Sources',
+      'kb_status_verified': 'Verified Source',
+      'kb_status_pending': 'Pending Expert Verification',
+      'kb_last_reviewed': 'Last reviewed',
+      'kb_error_title': 'Knowledge Base Unavailable',
+      'expert_dialog_title': 'Consult an Agricultural Expert',
+      'expert_dialog_body':
+          'Share clear close-up and whole-plant photos with your nearest Krishi Vigyan Kendra (KVK), State Agricultural University helpline, or licensed agronomist before applying any chemical treatment.',
+      'close_btn': 'Close',
+      'crop_rice': 'Rice',
+      'crop_tomato': 'Tomato',
+      'crop_groundnut': 'Groundnut',
+      'crop_chilli': 'Chilli',
+      'crop_radish': 'Radish',
+    },
+    'ta': {
+      'app_name': 'அக்ரிவிஷன் AI',
+      'offline_badge': 'ஆஃப்லைன்',
+      'nav_screening': 'இலை சோதனை',
+      'nav_assistance': 'உழவர் வழிகாட்டி',
+      'language_label': 'மொழி',
+      'model_loading': 'ஆஃப்லைன் AI மாதிரி ஏற்றப்படுகிறது...',
+      'model_unavailable': 'ஆஃப்லைன் மாதிரி கிடைக்கவில்லை',
+      'retry_load': 'மீண்டும் முயற்சிக்கவும்',
+      'model_ready': 'சாதனத்தில் மாதிரி தயார்',
+      'select_crop_title': '1. பயிரைத் தேர்ந்தெடுக்கவும் (பயனர் தகவல்)',
+      'select_crop_hint':
+          'பயிர் தேர்வு பயனர் வழங்கும் தகவலாகும்; இது சரிபார்க்கப்பட்ட 24 வகுப்பு முடிவுகளை வடிகட்டப் பயன்படுகிறது.',
+      'capture_title': '2. இலைப் புகைப்படம் எடுக்கவும் அல்லது தேர்வு செய்யவும்',
+      'capture_guide':
+          'ஒற்றை இலையின் தெளிவான, நல்ல வெளிச்சத்தில் எடுக்கப்பட்ட நெருக்கப் புகைப்படத்தைப் பயன்படுத்தவும்.',
+      'camera_btn': 'கேமரா',
+      'gallery_btn': 'கேலரி',
+      'selected_image': 'தேர்ந்தெடுக்கப்பட்ட படம்',
+      'retake_btn': 'மீண்டும் எடு',
+      'quality_title': 'உள்ளூர் படத் தர சோதனை',
+      'screening_result_title': 'திரையிடல் முடிவு',
+      'softmax_caution':
+          'குறிப்பு: இந்த மதிப்பெண்கள் அளவீடு செய்யப்படாத மாதிரி வெளியீடுகள் ஆகும். வேளாண் நிபுணரிடம் உறுதிப்படுத்தாமல் சிகிச்சை அளிக்க வேண்டாம்.',
+      'uncertain_title': 'உறுதியற்ற கணிப்பு — பாதுகாப்பு எச்சரிக்கை',
+      'uncertainty_fallback':
+          'நோயை நம்பகமாகக் கண்டறிய முடியவில்லை. தெளிவான நெருக்கப் புகைப்படம் எடுக்கவும் அல்லது வேளாண் நிபுணரை அணுகவும்.',
+      'retake_other_btn': 'மீண்டும் படம் எடுக்கவும்',
+      'open_crop_guide_btn': 'பொது பயிர் வழிகாட்டியைத் திற',
+      'consult_expert_btn': 'வேளாண் நிபுணரை அணுகவும்',
+      'field_limitation_notice':
+          'இந்த மாதிரி முக்கியமாக நெருக்கமான இலைப் படங்களில் பயிற்சி பெற்றது. அகலமான வயல் படங்களில் 0% துல்லியம் பதிவாகியுள்ளது; எனவே இது உறுதிப்படுத்தப்பட்ட நோயறிதல் அல்ல.',
+      'kb_title': 'ஆஃப்லைன் உழவர் வழிகாட்டி',
+      'kb_subtitle':
+          'இணையம் இல்லாமல் செயல்படும் கல்வித் தகவல். தடுப்பு மற்றும் பாதுகாப்பான மேலாண்மையைப் பார்க்க பயிரைத் தேர்ந்தெடுக்கவும்.',
+      'kb_offline_badge': 'ஆஃப்லைன் சேமிப்பு',
+      'kb_educational_banner':
+          'கல்வித் தகவல் மட்டுமே: இது தானியங்கி சோதனையிலிருந்து தனிப்பட்டது மற்றும் வேளாண் நிபுணரின் பரிசோதனைக்கு மாற்றல்ல.',
+      'kb_translation_notice_partial':
+          'மொழிபெயர்ப்பு குறிப்பு: வழிசெலுத்தல், பயிர் சுருக்கம் மற்றும் பாதுகாப்பு எச்சரிக்கைகள் தமிழில் உள்ளன; விரிவான நோய் குறிப்புகள் நிபுணர் சரிபார்ப்புக்காக ஆங்கிலத்தில் உள்ளன.',
+      'kb_overview': 'பயிர் அறிமுகம்',
+      'kb_prevention': 'தடுப்பு முறைகள்',
+      'kb_farming_tips': 'பொது சாகுபடி குறிப்புகள்',
+      'kb_diseases_header': 'பொதுவான நோய்கள் & கல்வி மேலாண்மை',
+      'kb_procedures_header': 'வயல் & புகைப்பட வழிகாட்டுதல்',
+      'kb_symptoms': 'அறிகுறிகள்',
+      'kb_cause': 'காரணம்',
+      'kb_natural_mgmt': 'இயற்கை & சாகுபடி மேலாண்மை',
+      'kb_biological_mgmt': 'உயிரியல் மேலாண்மை',
+      'kb_chemical_mgmt': 'ரசாயன வழிகாட்டுதல்',
+      'kb_chemical_safety':
+          'ரசாயனப் பரிந்துரைக்கு வேளாண் நிபுணர் அல்லது அங்கீகரிக்கப்பட்ட தயாரிப்பு லேபிள் சரிபார்ப்பு அவசியம்.',
+      'kb_sources': 'சரிபார்க்கப்பட்ட ஆதாரங்கள்',
+      'kb_status_verified': 'சரிபார்க்கப்பட்ட ஆதாரம்',
+      'kb_status_pending': 'நிபுணர் சரிபார்ப்பு நிலுவையில்',
+      'kb_last_reviewed': 'கடைசி மதிப்பாய்வு',
+      'kb_error_title': 'அறிவுத் தளம் கிடைக்கவில்லை',
+      'expert_dialog_title': 'வேளாண் நிபுணரை அணுகவும்',
+      'expert_dialog_body':
+          'எந்த ரசாயன மருந்தையும் தெளிப்பதற்கு முன் உங்கள் அருகிலுள்ள வேளாண் அறிவியல் நிலையம் (KVK) அல்லது வேளாண் அதிகாரியிடம் தெளிவான புகைப்படங்களுடன் ஆலோசனை பெறவும்.',
+      'close_btn': 'மூடு',
+      'crop_rice': 'நெல்',
+      'crop_tomato': 'தக்காளி',
+      'crop_groundnut': 'நிலக்கடலை',
+      'crop_chilli': 'மிளகாய்',
+      'crop_radish': 'முள்ளங்கி',
+    },
+    'hi': {
+      'app_name': 'एग्रीविजन AI',
+      'offline_badge': 'ऑफ़लाइन',
+      'nav_screening': 'पत्ती जांच',
+      'nav_assistance': 'किसान सहायता',
+      'language_label': 'भाषा',
+      'model_loading': 'ऑफ़लाइन AI मॉडल लोड हो रहा है...',
+      'model_unavailable': 'ऑफ़लाइन मॉडल उपलब्ध नहीं है',
+      'retry_load': 'पुनः प्रयास करें',
+      'model_ready': 'डिवाइस पर मॉडल तैयार है',
+      'select_crop_title': '1. फसल चुनें (उपयोगकर्ता द्वारा)',
+      'select_crop_hint':
+          'फसल चयन उपयोगकर्ता द्वारा दी गई जानकारी है, जिसका उपयोग सत्यापित 24-वर्ग मॉडल परिणामों को फ़िल्टर करने के लिए किया जाता है।',
+      'capture_title': '2. पत्ती की फोटो लें या चुनें',
+      'capture_guide':
+          'अच्छी रोशनी में एक पत्ती की साफ और नजदीकी फोटो लें। दूर से पूरे पौधे या गहरी छाया वाली फोटो से बचें।',
+      'camera_btn': 'कैमरा',
+      'gallery_btn': 'गैलरी',
+      'selected_image': 'चयनित फोटो',
+      'retake_btn': 'फिर से लें',
+      'quality_title': 'स्थानीय फोटो गुणवत्ता जांच',
+      'screening_result_title': 'प्रारंभिक जांच परिणाम',
+      'softmax_caution':
+          'नोट: ये स्कोर कैलिब्रेटेड नहीं हैं। केवल मॉडल स्कोर के आधार पर उपचार न करें; कृषि विशेषज्ञ से पुष्टि करें।',
+      'uncertain_title': 'अनिश्चित परिणाम — सुरक्षित सलाह',
+      'uncertainty_fallback':
+          'रोग की विश्वसनीय पहचान नहीं हो सकी। कृपया साफ नजदीकी फोटो लें या कृषि विशेषज्ञ से सलाह लें।',
+      'retake_other_btn': 'दूसरी फोटो लें / चुनें',
+      'open_crop_guide_btn': 'सामान्य फसल मार्गदर्शिका खोलें',
+      'consult_expert_btn': 'कृषि विशेषज्ञ से सलाह लें',
+      'field_limitation_notice':
+          'यह शोध मॉडल मुख्य रूप से नजदीकी पत्तियों की तस्वीरों पर प्रशिक्षित है। खुले खेत की तस्वीरों पर 0% सटीकता देखी गई है; यह पक्का निदान नहीं है।',
+      'kb_title': 'ऑफ़लाइन किसान सहायता एवं फसल मार्गदर्शिका',
+      'kb_subtitle':
+          'बिना इंटरनेट के उपलब्ध शैक्षिक जानकारी। रोकथाम, लक्षण और सुरक्षित प्रबंधन देखने के लिए फसल चुनें।',
+      'kb_offline_badge': 'ऑफ़लाइन उपलब्ध',
+      'kb_educational_banner':
+          'केवल शैक्षिक जानकारी: यह मार्गदर्शिका स्वचालित जांच से अलग है और कृषि विशेषज्ञ की जांच का विकल्प नहीं है।',
+      'kb_translation_notice_partial':
+          'अनुवाद सूचना: नेविगेशन, फसल सारांश और सुरक्षा चेतावनी हिन्दी में हैं; विस्तृत रोग नोट्स विशेषज्ञ समीक्षा तक अंग्रेज़ी में हैं।',
+      'kb_overview': 'फसल परिचय',
+      'kb_prevention': 'रोकथाम के उपाय',
+      'kb_farming_tips': 'सामान्य खेती सुझाव',
+      'kb_diseases_header': 'प्रमुख रोग एवं शैक्षिक प्रबंधन',
+      'kb_procedures_header': 'खेत एवं फोटो प्रक्रियाएं',
+      'kb_symptoms': 'लक्षण',
+      'kb_cause': 'कारण',
+      'kb_natural_mgmt': 'प्राकृतिक एवं सस्य प्रबंधन',
+      'kb_biological_mgmt': 'जैविक प्रबंधन',
+      'kb_chemical_mgmt': 'रासायनिक मार्गदर्शन',
+      'kb_chemical_safety':
+          'रासायनिक सिफारिश के लिए कृषि विशेषज्ञ या स्वीकृत उत्पाद लेबल से सत्यापन आवश्यक है।',
+      'kb_sources': 'सत्यापित स्रोत',
+      'kb_status_verified': 'सत्यापित स्रोत',
+      'kb_status_pending': 'विशेषज्ञ सत्यापन लंबित',
+      'kb_last_reviewed': 'अंतिम समीक्षा',
+      'kb_error_title': 'ज्ञानकोश उपलब्ध नहीं है',
+      'expert_dialog_title': 'कृषि विशेषज्ञ से सलाह लें',
+      'expert_dialog_body':
+          'किसी भी रासायनिक छिड़काव से पहले अपने नजदीकी कृषि विज्ञान केंद्र (KVK) या कृषि अधिकारी को साफ नजदीकी और पूरे पौधे की फोटो दिखाकर सलाह लें।',
+      'close_btn': 'बंद करें',
+      'crop_rice': 'धान',
+      'crop_tomato': 'टमाटर',
+      'crop_groundnut': 'मूंगफली',
+      'crop_chilli': 'मिर्च',
+      'crop_radish': 'मूली',
+    },
+    'te': {
+      'app_name': 'అగ్రివిజన్ AI',
+      'offline_badge': 'ఆఫ్‌లైన్',
+      'nav_screening': 'ఆకు పరీక్ష',
+      'nav_assistance': 'రైతు సహాయం',
+      'language_label': 'భాష',
+      'model_loading': 'ఆఫ్‌లైన్ AI మోడల్ లోడ్ అవుతోంది...',
+      'model_unavailable': 'ఆఫ్‌లైన్ మోడల్ అందుబాటులో లేదు',
+      'retry_load': 'మళ్లీ ప్రయత్నించండి',
+      'model_ready': 'పరికరంలో మోడల్ సిద్ధంగా ఉంది',
+      'select_crop_title': '1. పంటను ఎంచుకోండి (వినియోగదారు సమాచారం)',
+      'select_crop_hint':
+          'పంట ఎంపిక వినియోగదారు అందించే సమాచారం; ఇది ధృవీకరించబడిన 24 తరగతుల ఫలితాలను ఫిల్టర్ చేయడానికి ఉపయోగపడుతుంది.',
+      'capture_title': '2. ఆకు ఫోటో తీయండి లేదా ఎంచుకోండి',
+      'capture_guide':
+          'మంచి వెలుతురులో ఒకే ఆకు యొక్క స్పష్టమైన దగ్గరి ఫోటో తీయండి. దూరం నుండి తీసిన ఫోటోలు లేదా ఎక్కువ నీడను నివారించండి.',
+      'camera_btn': 'కెమెరా',
+      'gallery_btn': 'గ్యాలరీ',
+      'selected_image': 'ఎంచుకున్న ఫోటో',
+      'retake_btn': 'మళ్లీ తీయండి',
+      'quality_title': 'స్థానిక ఫోటో నాణ్యత తనిఖీ',
+      'screening_result_title': 'ప్రాథమిక పరీక్ష ఫలితం',
+      'softmax_caution':
+          'గమనిక: ఈ స్కోర్లు కాలిబ్రేట్ చేసినవి కావు. కేవలం మోడల్ స్కోర్ ఆధారంగా మందులు వాడకండి; వ్యవసాయ నిపుణుడిని సంప్రదించండి.',
+      'uncertain_title': 'అనిశ్చిత ఫలితం — సురక్షిత సూచన',
+      'uncertainty_fallback':
+          'వ్యాధిని నమ్మకంగా గుర్తించలేకపోయాము. దయచేసి స్పష్టమైన దగ్గరి ఫోటో తీయండి లేదా వ్యవసాయ నిపుణుడిని సంప్రదించండి.',
+      'retake_other_btn': 'మరో ఫోటో తీయండి / ఎంచుకోండి',
+      'open_crop_guide_btn': 'సాధారణ పంట మార్గదర్శిని తెరవండి',
+      'consult_expert_btn': 'వ్యవసాయ నిపుణుడిని సంప్రదించండి',
+      'field_limitation_notice':
+          'ఈ పరిశోధన మోడల్ ప్రధానంగా దగ్గరి ఆకు ఫోటోలపై శిక్షణ పొందింది. పొలంలో దూరపు ఫోటోలపై 0% ఖచ్చితత్వం నమోదైంది; ఇది ఖచ్చితమైన నిర్ధారణ కాదు.',
+      'kb_title': 'ఆఫ్‌లైన్ రైతు సహాయం & పంట మార్గదర్శి',
+      'kb_subtitle':
+          'ఇంటర్నెట్ లేకుండానే పనిచేసే విద్యా సమాచారం. నివారణ మరియు సురక్షిత యాజమాన్యం కోసం పంటను ఎంచుకోండి.',
+      'kb_offline_badge': 'ఆఫ్‌లైన్ నిల్వ',
+      'kb_educational_banner':
+          'విద్యా సమాచారం మాత్రమే: ఇది కెమెరా పరీక్షకు వేరుగా ఉంటుంది మరియు వ్యవసాయ నిపుణుడి నిర్ధారణకు ప్రత్యామ్నాయం కాదు.',
+      'kb_translation_notice_partial':
+          'అనువాద గమనిక: నావిగేషన్, పంట సారాంశాలు మరియు భద్రతా హెచ్చరికలు తెలుగులో ఉన్నాయి; వివరణాత్మక వ్యాధి గమనికలు నిపుణుల సమీక్ష వరకు ఆంగ్లంలో ఉన్నాయి.',
+      'kb_overview': 'పంట పరిచయం',
+      'kb_prevention': 'నివారణ చర్యలు',
+      'kb_farming_tips': 'సాధారణ సాగు సూచనలు',
+      'kb_diseases_header': 'ప్రధాన తెగుళ్లు & విద్యా యాజమాన్యం',
+      'kb_procedures_header': 'పొలం & ఫోటో పద్ధతులు',
+      'kb_symptoms': 'లక్షణాలు',
+      'kb_cause': 'కారణం',
+      'kb_natural_mgmt': 'సహజ & సాగు యాజమాన్యం',
+      'kb_biological_mgmt': 'జీవ నియంత్రణ',
+      'kb_chemical_mgmt': 'రసాయన మార్గదర్శకం',
+      'kb_chemical_safety':
+          'రసాయన సిఫార్సు కోసం వ్యవసాయ నిపుణుడు లేదా ఆమోదించబడిన ఉత్పత్తి లేబుల్ నుండి ధృవీకరణ అవసరం.',
+      'kb_sources': 'ధృవీకరించబడిన వనరులు',
+      'kb_status_verified': 'ధృవీకరించబడిన వనరు',
+      'kb_status_pending': 'నిపుణుల ధృవీకరణ పెండింగ్‌లో ఉంది',
+      'kb_last_reviewed': 'చివరి సమీక్ష',
+      'kb_error_title': 'సమాచార నిధి అందుబాటులో లేదు',
+      'expert_dialog_title': 'వ్యవసాయ నిపుణుడిని సంప్రదించండి',
+      'expert_dialog_body':
+          'ఏదైనా రసాయన పిచికారీ చేయడానికి ముందు మీ సమీపంలోని కృషి విజ్ఞాన కేంద్రం (KVK) లేదా వ్యవసాయ అధికారికి స్పష్టమైన ఫోటోలు చూపి సలహా తీసుకోండి.',
+      'close_btn': 'మూసివేయండి',
+      'crop_rice': 'వరి',
+      'crop_tomato': 'టమోటా',
+      'crop_groundnut': 'వేరుశెనగ',
+      'crop_chilli': 'మిరప',
+      'crop_radish': 'ముల్లంగి',
+    },
+  };
+}
+
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) =>
+      ['en', 'ta', 'hi', 'te'].contains(locale.languageCode);
+
+  @override
+  Future<AppLocalizations> load(Locale locale) async =>
+      AppLocalizations(locale);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}

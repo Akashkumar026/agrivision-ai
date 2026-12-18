@@ -1,0 +1,115 @@
+{
+  "version": "1.0.0",
+  "last_reviewed": "2026-12-18",
+  "chemical_safety_policy": "Chemical recommendation requires verification from an agricultural expert or approved product label.",
+  "remedies": [
+    {
+      "remedy_id": "rem_rice_blast_nat",
+      "category": "natural",
+      "title": "Balanced Nitrogen & Residue Sanitation",
+      "guidance": "Avoid excessive nitrogen application and apply in split doses. Destroy infected crop debris and stubbles after harvest, and maintain consistent water management without prolonged dry stress.",
+      "source_ids": ["tnau_agritech"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_rice_blast_bio",
+      "category": "biological",
+      "title": "Pseudomonas fluorescens Bio-Control",
+      "guidance": "Seed treatment and preventive foliar application using talc or liquid formulations of Pseudomonas fluorescens as part of TNAU integrated disease management.",
+      "source_ids": ["tnau_agritech"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_rice_brown_spot_nat",
+      "category": "natural",
+      "title": "Soil Nutrition & Clean Seed Management",
+      "guidance": "Correct soil deficiencies (especially potassium and silicon) with balanced fertilization, procure seed from healthy crops, clear alternate weed hosts, and maintain steady water levels.",
+      "source_ids": ["tnau_agritech"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_tomato_blight_nat",
+      "category": "natural",
+      "title": "Sanitation, Rotation & Moisture Control",
+      "guidance": "Remove and destroy infected leaves and post-harvest debris, practice non-solanaceous crop rotation, provide proper drainage, and irrigate optimally without wetting foliage late in the day.",
+      "source_ids": ["tnau_agritech", "nhb_india"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_tomato_trichoderma_bio",
+      "category": "biological",
+      "title": "Trichoderma asperellum / viride Bio-Agent",
+      "guidance": "Preventive seed treatment or soil enrichment with Trichoderma asperellum / Trichoderma viride mixed with well-decomposed farmyard manure per TNAU IDM practices.",
+      "source_ids": ["tnau_agritech"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_tomato_bacterial_nat",
+      "category": "natural",
+      "title": "Disease-Free Seed & Canopy Hygiene",
+      "guidance": "Use certified disease-free seed, avoid working in wet foliage to prevent bacterial spread by contact/splash, and remove severely symptomatic leaves.",
+      "source_ids": ["tnau_agritech"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_groundnut_leafspot_nat",
+      "category": "natural",
+      "title": "Debris Destruction & Intercropping",
+      "guidance": "Remove and destroy infected haulms/debris, rotate crops, or intercrop groundnut with green gram (4:1) using tolerant varieties.",
+      "source_ids": ["tnau_agritech"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_groundnut_neem_bio",
+      "category": "biological",
+      "title": "Botanical & Bio-Agent Suppression",
+      "guidance": "Seed treatment with Pseudomonas fluorescens and preventive botanical sprays such as neem leaf extract or neem oil / neem kernel extract per TNAU guidelines.",
+      "source_ids": ["tnau_agritech"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_chilli_cultural_nat",
+      "category": "natural",
+      "title": "Field Hygiene & Nursery Protection",
+      "guidance": "Use healthy transplants, maintain adequate row spacing for airflow, remove infected plant parts and alternate weed hosts, and avoid excessive nitrogen.",
+      "source_ids": ["tnau_agritech", "nhb_india"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_chilli_neem_bio",
+      "category": "biological",
+      "title": "Neem Botanicals & Vector Traps",
+      "guidance": "Use yellow/blue sticky traps for pest monitoring and apply neem-based botanical formulations (NSKE / neem oil) early for mites, thrips, and whitefly suppression.",
+      "source_ids": ["icar_india", "nhb_india"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_radish_cultural_nat",
+      "category": "natural",
+      "title": "Crucifer Rotation & Drainage",
+      "guidance": "Practice 2–3 year rotation away from crucifers, sow clean seed, adjust spacing for airflow, ensure proper drainage, and bury or burn infected debris after harvest.",
+      "source_ids": ["tnau_agritech", "icar_india", "nhb_india"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_radish_bio",
+      "category": "biological",
+      "title": "Trichoderma / Pseudomonas & Aphid Predators",
+      "guidance": "Enrich soil with Trichoderma viride or Pseudomonas fluorescens in FYM; conserve natural aphid predators (ladybird beetles, lacewings) and apply neem formulations to deter mosaic vectors.",
+      "source_ids": ["icar_india", "nhb_india"],
+      "verification_status": "verified"
+    },
+    {
+      "remedy_id": "rem_chemical_unverified",
+      "category": "chemical",
+      "title": "Expert / Label-Verified Chemical Guidance",
+      "guidance": "Chemical recommendation requires verification from an agricultural expert or approved product label.",
+      "dose": "Requires exact approved CIB&RC product label.",
+      "ppe": "Requires exact approved product label safety instructions.",
+      "phi": "Requires exact approved product label pre-harvest interval.",
+      "rei": "Requires exact approved product label re-entry interval.",
+      "source_ids": ["cibrc_dppqs"],
+      "verification_status": "requires_label_verification"
+    }
+  ]
+}

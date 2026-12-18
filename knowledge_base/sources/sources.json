@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "last_reviewed": "2026-12-18",
+  "sources": [
+    {
+      "source_id": "tnau_agritech",
+      "name": "Tamil Nadu Agricultural University (TNAU) Agritech Portal",
+      "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_diseases.html",
+      "publisher": "Tamil Nadu Agricultural University, India",
+      "scope": "Crop disease symptoms, cultural practices, biological management, and integrated disease management (IDM) for Rice, Tomato, Groundnut, Chilli, and Radish.",
+      "verification_status": "verified_institutional_source"
+    },
+    {
+      "source_id": "icar_india",
+      "name": "Indian Council of Agricultural Research (ICAR)",
+      "url": "https://icar.org.in/",
+      "publisher": "Ministry of Agriculture and Farmers Welfare, Government of India",
+      "scope": "National crop protection guidelines, bio-control usage, and vegetable integrated pest/disease management.",
+      "verification_status": "verified_institutional_source"
+    },
+    {
+      "source_id": "nhb_india",
+      "name": "National Horticulture Board (NHB) — Vegetable Production Guides",
+      "url": "https://nhb.gov.in/",
+      "publisher": "Government of India",
+      "scope": "Seed health, cultural sanitation, and vector management for Tomato, Chilli, and Radish.",
+      "verification_status": "verified_institutional_source"
+    },
+    {
+      "source_id": "cibrc_dppqs",
+      "name": "Directorate of Plant Protection, Quarantine & Storage (DPPQS / CIB&RC)",
+      "url": "https://ppqs.gov.in/",
+      "publisher": "Government of India",
+      "scope": "Official Indian pesticide registration and approved product label compliance (required before any chemical recommendation).",
+      "verification_status": "authoritative_regulatory_reference"
+    }
+  ]
+}

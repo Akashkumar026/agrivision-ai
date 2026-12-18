@@ -1,0 +1,98 @@
+{
+  "version": "1.0.0",
+  "last_reviewed": "2026-12-18",
+  "crops": [
+    {
+      "crop_id": "rice",
+      "name": "Rice",
+      "botanical_name": "Oryza sativa",
+      "overview": "Staple cereal crop grown across irrigated, rainfed lowland, and upland ecosystems. Susceptible to foliar fungal and bacterial diseases under high humidity, excess nitrogen, or nutrient stress.",
+      "general_prevention": [
+        "Use certified, disease-free seeds from healthy fields.",
+        "Apply nitrogenous fertilizers in balanced split doses rather than a single heavy dose.",
+        "Ensure proper field drainage and avoid prolonged moisture stress.",
+        "Remove weed hosts and incorporate or destroy infected post-harvest stubbles."
+      ],
+      "farming_tips": [
+        "Monitor nurseries and early tillering stages weekly for spindle-shaped or oval spots.",
+        "Maintain balanced potassium and silicon nutrition to strengthen leaf tissue."
+      ],
+      "source_ids": ["tnau_agritech", "icar_india"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "crop_id": "tomato",
+      "name": "Tomato",
+      "botanical_name": "Solanum lycopersicum",
+      "overview": "Warm-season horticultural crop prone to fungal, oomycete, and bacterial foliar diseases during warm humid weather, cool wet nights, and overhead watering.",
+      "general_prevention": [
+        "Use healthy, disease-free seeds and inspect nursery seedlings before transplanting.",
+        "Practice crop rotation with non-solanaceous crops.",
+        "Provide adequate plant spacing and staking for canopy airflow.",
+        "Avoid overhead watering late in the day and remove severely affected lower leaves."
+      ],
+      "farming_tips": [
+        "Maintain even soil moisture to reduce plant stress.",
+        "Sanitize pruning tools and clear crop debris promptly after harvest."
+      ],
+      "source_ids": ["tnau_agritech", "nhb_india"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "crop_id": "groundnut",
+      "name": "Groundnut",
+      "botanical_name": "Arachis hypogaea",
+      "overview": "Important oilseed legume crop commonly affected by early/late tikka leaf spots, rust, and nutrient deficiencies during humid rainy seasons.",
+      "general_prevention": [
+        "Remove and destroy infected crop residues after harvest.",
+        "Practice crop rotation or intercropping (e.g., groundnut with green gram) to reduce inoculum buildup.",
+        "Select locally recommended tolerant varieties and treat seeds with approved bio-agents."
+      ],
+      "farming_tips": [
+        "Inspect the lower leaf surface regularly for early orange-brown rust pustules.",
+        "Keep fields free of volunteer groundnut plants and weeds."
+      ],
+      "source_ids": ["tnau_agritech", "icar_india"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "crop_id": "chilli",
+      "name": "Chilli",
+      "botanical_name": "Capsicum annuum",
+      "overview": "High-value spice and vegetable crop vulnerable to Cercospora leaf spot, powdery mildew, anthracnose, sap-sucking pests (mites/thrips), and viral leaf curl.",
+      "general_prevention": [
+        "Raise seedlings in protected, insect-proof nurseries using clean seed.",
+        "Avoid overcrowding and maintain good air circulation.",
+        "Monitor early for thrips, mites, and whiteflies that cause curling or transmit viruses."
+      ],
+      "farming_tips": [
+        "Check leaf undersides for white powdery patches or tiny mites.",
+        "Remove stray weeds around field bunds that harbor sap-sucking vectors."
+      ],
+      "source_ids": ["tnau_agritech", "nhb_india"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "crop_id": "radish",
+      "name": "Radish",
+      "botanical_name": "Raphanus sativus",
+      "overview": "Fast-maturing root brassica crop susceptible to Alternaria black leaf spot, downy mildew, flea beetle damage, and aphid-borne mosaic virus.",
+      "general_prevention": [
+        "Sow certified disease-free seed and rotate away from crucifer crops for 2–3 years.",
+        "Maintain proper row spacing and field drainage to limit canopy humidity.",
+        "Clear cruciferous weeds and bury or destroy post-harvest debris."
+      ],
+      "farming_tips": [
+        "Avoid overhead sprinkler irrigation during humid evenings.",
+        "Use yellow sticky traps to monitor winged aphid vectors early."
+      ],
+      "source_ids": ["tnau_agritech", "icar_india", "nhb_india"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    }
+  ]
+}

@@ -115,10 +115,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
-        home: DiagnosisScreen(
-          classifier: classifier,
-          imageBytesPicker: (_) async => leafBytes,
-          cameraPermissionRequester: () async => true,
+        home: Scaffold(
+          body: DiagnosisScreen(
+            classifier: classifier,
+            imageBytesPicker: (_) async => leafBytes,
+            cameraPermissionRequester: () async => true,
+          ),
         ),
       ),
     );
@@ -136,9 +138,10 @@ void main() {
     expect(find.text('Early Blight'), findsNothing);
   });
 
-  testWidgets('Displays conservative uncertainty fallback when prediction is ambiguous', (
+  testWidgets('Displays conservative uncertainty fallback when prediction is ambiguous and does not auto-show remedies', (
     WidgetTester tester,
   ) async {
+    CropType? openedGeneralGuideFor;
     final classifier = _FakeClassifier(
       logitsBuilder: (_) {
         final logits = List<double>.filled(24, -4.0);
@@ -152,10 +155,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
-        home: DiagnosisScreen(
-          classifier: classifier,
-          imageBytesPicker: (_) async => leafBytes,
-          cameraPermissionRequester: () async => true,
+        home: Scaffold(
+          body: DiagnosisScreen(
+            classifier: classifier,
+            imageBytesPicker: (_) async => leafBytes,
+            cameraPermissionRequester: () async => true,
+            onOpenGeneralCropGuide: (c) => openedGeneralGuideFor = c,
+          ),
         ),
       ),
     );
@@ -166,6 +172,12 @@ void main() {
 
     expect(find.text(AppConstants.uncertaintyFallbackMessage), findsOneWidget);
     expect(find.text('Retake / Choose Another Image'), findsOneWidget);
+    expect(find.text('Natural & Cultural Management'), findsNothing);
+
+    await tester.ensureVisible(find.text('Open General Crop Education'));
+    await tester.tap(find.text('Open General Crop Education'));
+    await tester.pumpAndSettle();
+    expect(openedGeneralGuideFor, CropType.tomato);
   });
 
   testWidgets('Handles missing model safely and denied camera permission gracefully', (
@@ -179,9 +191,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
-        home: DiagnosisScreen(
-          classifier: brokenClassifier,
-          cameraPermissionRequester: () async => false,
+        home: Scaffold(
+          body: DiagnosisScreen(
+            classifier: brokenClassifier,
+            cameraPermissionRequester: () async => false,
+          ),
         ),
       ),
     );

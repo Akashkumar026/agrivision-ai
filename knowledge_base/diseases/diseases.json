@@ -1,0 +1,346 @@
+{
+  "version": "1.0.0",
+  "last_reviewed": "2026-12-18",
+  "diseases": [
+    {
+      "disease_id": "rice/leaf_blast",
+      "crop": "rice",
+      "disease_name": "Rice Leaf Blast",
+      "pathogen_or_cause": "Magnaporthe oryzae (Pyricularia oryzae) — fungal",
+      "symptoms": "Small bluish-green or gray-green flecks enlarging into spindle-shaped spots with a gray/ashy center and dark brown necrotic margins. Coalescing lesions dry out foliage.",
+      "description": "Major fungal foliar disease favored by high humidity, heavy dew, and excessive nitrogen fertilization.",
+      "prevention": [
+        "Grow locally recommended resistant or tolerant varieties.",
+        "Apply nitrogen fertilizer in balanced split doses.",
+        "Destroy infected crop debris and stubbles after harvest."
+      ],
+      "remedy_ids": ["rem_rice_blast_nat", "rem_rice_blast_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "rice/neck_blast",
+      "crop": "rice",
+      "disease_name": "Rice Neck Blast",
+      "pathogen_or_cause": "Magnaporthe oryzae — fungal",
+      "symptoms": "Grayish-brown to black lesions girdle the panicle neck base, causing panicles to bend or break and producing unfilled white panicles if infected before milk stage.",
+      "description": "Panicle-stage manifestation of rice blast that directly impacts grain filling and yield.",
+      "prevention": [
+        "Prevent early leaf blast buildup during vegetative growth.",
+        "Avoid excess nitrogen before panicle initiation.",
+        "Maintain steady water management without moisture stress."
+      ],
+      "remedy_ids": ["rem_rice_blast_nat", "rem_rice_blast_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "rice/brown_spot",
+      "crop": "rice",
+      "disease_name": "Rice Brown Spot",
+      "pathogen_or_cause": "Bipolaris oryzae (Helminthosporium oryzae) — fungal",
+      "symptoms": "Minute brown dots expanding into oval or circular sesame-seed-shaped spots with a dark brown margin and often a yellow halo; severe infection scorches nurseries and discolors grains.",
+      "description": "Fungal disease strongly associated with nutrient-deficient (potassium/silicon) or moisture-stressed soils.",
+      "prevention": [
+        "Procure clean seed from disease-free crops.",
+        "Correct soil potassium and silicon deficiencies.",
+        "Clear weed hosts and avoid prolonged drought stress."
+      ],
+      "remedy_ids": ["rem_rice_brown_spot_nat", "rem_rice_blast_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "tomato/early_blight",
+      "crop": "tomato",
+      "disease_name": "Tomato Early Blight",
+      "pathogen_or_cause": "Alternaria solani — fungal",
+      "symptoms": "Brown leaf spots with concentric rings forming a target or bull's-eye pattern surrounded by a yellow halo; can also cause dark leathery lesions near the fruit stem.",
+      "description": "Fungal disease common in warm humid weather (24-29 C), especially on water-stressed or older lower leaves.",
+      "prevention": [
+        "Remove and destroy infected lower leaves and post-harvest debris.",
+        "Practice crop rotation with non-solanaceous crops.",
+        "Provide regular irrigation to avoid moisture stress."
+      ],
+      "remedy_ids": ["rem_tomato_blight_nat", "rem_tomato_trichoderma_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "tomato/late_blight",
+      "crop": "tomato",
+      "disease_name": "Tomato Late Blight",
+      "pathogen_or_cause": "Phytophthora infestans — oomycete",
+      "symptoms": "Rapidly expanding water-soaked dark lesions on leaves and stems, often with pale white sporulation on the leaf underside during humid weather, leading to soft rot on fruit.",
+      "description": "Aggressive oomycete disease favored by cool nights, mild days, rain, mist, and relative humidity above 90%.",
+      "prevention": [
+        "Ensure good field drainage and avoid overhead irrigation late in the day.",
+        "Space and stake plants to promote rapid foliage drying.",
+        "Practice crop rotation and prompt sanitation of infected plants."
+      ],
+      "remedy_ids": ["rem_tomato_blight_nat", "rem_tomato_trichoderma_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "tomato/septoria_leaf_spot",
+      "crop": "tomato",
+      "disease_name": "Tomato Septoria Leaf Spot",
+      "pathogen_or_cause": "Septoria lycopersici — fungal",
+      "symptoms": "Small circular to irregular spots with gray or whitish centers and dark brown margins on older leaves, coalescing to cause leaf yellowing and defoliation.",
+      "description": "Splash-dispersed fungal foliage disease thriving in prolonged high humidity and wet conditions.",
+      "prevention": [
+        "Promptly remove and destroy affected leaves.",
+        "Avoid working in wet tomato canopies.",
+        "Rotate crops and clear solanaceous weed hosts."
+      ],
+      "remedy_ids": ["rem_tomato_blight_nat", "rem_tomato_trichoderma_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "tomato/bacterial_spot",
+      "crop": "tomato",
+      "disease_name": "Tomato Bacterial Spot",
+      "pathogen_or_cause": "Xanthomonas axonopodis pv. vesicatoria — bacterial",
+      "symptoms": "Small dark brown water-soaked circular spots with yellow halos on leaves leading to leaf drop, and raised scabby sunken spots on green fruits.",
+      "description": "Seed- and splash-borne bacterial disease spreading rapidly during wind-driven rain and heavy dew.",
+      "prevention": [
+        "Use certified disease-free seeds and clean transplants.",
+        "Avoid overhead irrigation and handling wet plants.",
+        "Sanitize tools and bury infected crop residues."
+      ],
+      "remedy_ids": ["rem_tomato_bacterial_nat", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "groundnut/early_leaf_spot",
+      "crop": "groundnut",
+      "disease_name": "Groundnut Early Leaf Spot (Tikka)",
+      "pathogen_or_cause": "Cercospora arachidicola — fungal",
+      "symptoms": "Sub-irregular to circular dark brown lesions on the upper leaf surface surrounded by a prominent bright yellow halo.",
+      "description": "Part of the Tikka leaf spot complex occurring earlier in the crop season under warm humid conditions.",
+      "prevention": [
+        "Destroy infected crop haulms and volunteer groundnut plants.",
+        "Rotate crops or intercrop with green gram (4:1).",
+        "Use locally recommended tolerant varieties."
+      ],
+      "remedy_ids": ["rem_groundnut_leafspot_nat", "rem_groundnut_neem_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "groundnut/late_leaf_spot",
+      "crop": "groundnut",
+      "disease_name": "Groundnut Late Leaf Spot (Tikka)",
+      "pathogen_or_cause": "Phaeoisariopsis personata (Cercosporidium personatum) — fungal",
+      "symptoms": "Small dark brown to black spots without a bright yellow halo, rough spore masses on the lower leaflet surface, coalescing and causing severe defoliation.",
+      "description": "Late-season Tikka leaf spot capable of rapid defoliation if left unmanaged.",
+      "prevention": [
+        "Remove and burn or deeply bury infected debris after harvest.",
+        "Follow crop rotation and intercropping practices.",
+        "Treat seed with Pseudomonas fluorescens."
+      ],
+      "remedy_ids": ["rem_groundnut_leafspot_nat", "rem_groundnut_neem_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "groundnut/rust",
+      "crop": "groundnut",
+      "disease_name": "Groundnut Rust",
+      "pathogen_or_cause": "Puccinia arachidis — fungal",
+      "symptoms": "Orange-to-reddish-brown powdery pustules mainly on the lower leaflet surface; heavily infected leaves turn necrotic, dry up, and remain attached to stems.",
+      "description": "Wind-borne fungal disease that often occurs alongside late leaf spot and reduces pod filling.",
+      "prevention": [
+        "Eliminate volunteer groundnut plants that carry rust across seasons.",
+        "Avoid continuous monocropping of groundnut.",
+        "Scout lower leaf surfaces early during humid weather."
+      ],
+      "remedy_ids": ["rem_groundnut_leafspot_nat", "rem_groundnut_neem_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "groundnut/nutrition_deficiency",
+      "crop": "groundnut",
+      "disease_name": "Groundnut Nutritional Deficiency",
+      "pathogen_or_cause": "Abiotic nutrient imbalance (e.g., iron, nitrogen, calcium, or potassium deficiency)",
+      "symptoms": "Uniform or interveinal yellowing (chlorosis) of young or older leaves without fungal pustules or necrotic spore rings.",
+      "description": "Non-infectious nutritional stress that can mimic early disease symptoms; requires soil or foliar nutrient assessment.",
+      "prevention": [
+        "Conduct soil testing before sowing and apply balanced basal nutrients.",
+        "Avoid waterlogging that restricts root nutrient uptake.",
+        "Consult a local agronomist or KVK for soil-specific micronutrient correction."
+      ],
+      "remedy_ids": ["rem_groundnut_leafspot_nat", "rem_chemical_unverified"],
+      "source_ids": ["icar_india", "cibrc_dppqs"],
+      "verification_status": "pending_expert_verification",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "chilli/cercospora_leaf_spot",
+      "crop": "chilli",
+      "disease_name": "Chilli Cercospora Leaf Spot (Frogeye)",
+      "pathogen_or_cause": "Cercospora capsici — fungal",
+      "symptoms": "Circular brown leaf spots with light gray centers and dark brown borders; spots enlarge, coalesce, and cause premature leaf shedding.",
+      "description": "Fungal foliar disease favored by warm, humid weather and dense canopies.",
+      "prevention": [
+        "Use disease-free seed and healthy nursery transplants.",
+        "Maintain proper plant spacing and remove infected debris.",
+        "Rotate away from solanaceous crops."
+      ],
+      "remedy_ids": ["rem_chilli_cultural_nat", "rem_chilli_neem_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "chilli/powdery_mildew",
+      "crop": "chilli",
+      "disease_name": "Chilli Powdery Mildew",
+      "pathogen_or_cause": "Leveillula taurica — fungal",
+      "symptoms": "White powdery fungal patches on the underside of leaves with corresponding yellow blotches on the upper surface, leading to severe defoliation.",
+      "description": "Fungal disease thriving in dry-to-moderate humidity and shaded canopies.",
+      "prevention": [
+        "Ensure good airflow through proper spacing and weed control.",
+        "Inspect leaf undersides early in the crop cycle.",
+        "Remove severely affected lower foliage."
+      ],
+      "remedy_ids": ["rem_chilli_cultural_nat", "rem_chilli_neem_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "chilli/mites_and_thrips",
+      "crop": "chilli",
+      "disease_name": "Chilli Mites & Thrips Damage",
+      "pathogen_or_cause": "Polyphagotarsonemus latus (broad mite) / Scirtothrips dorsalis (thrips)",
+      "symptoms": "Upward boat-like curling (thrips) or downward puckering and elongation of petioles (mites) on young leaves, giving a stunted, crinkled appearance.",
+      "description": "Sap-sucking pest injury that is frequently confused with viral leaf curl; careful underside inspection is essential.",
+      "prevention": [
+        "Raise seedlings under insect-proof net nurseries.",
+        "Avoid excess nitrogen and control bund weeds.",
+        "Install sticky traps to monitor thrips early."
+      ],
+      "remedy_ids": ["rem_chilli_cultural_nat", "rem_chilli_neem_bio", "rem_chemical_unverified"],
+      "source_ids": ["icar_india", "nhb_india", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "chilli/nutritional_deficiency",
+      "crop": "chilli",
+      "disease_name": "Chilli Nutritional Deficiency",
+      "pathogen_or_cause": "Abiotic nutrient imbalance (nitrogen, magnesium, or micronutrient deficiency)",
+      "symptoms": "Pale green or yellow discoloration across older or younger leaves without fungal spots, powdery growth, or pest colonies.",
+      "description": "Nutritional stress requiring soil/foliar inspection rather than fungicide or pesticide spraying.",
+      "prevention": [
+        "Follow soil-test-based balanced fertilization.",
+        "Ensure uniform irrigation and root-zone drainage.",
+        "Consult an agronomist before applying micronutrient mixtures."
+      ],
+      "remedy_ids": ["rem_chilli_cultural_nat", "rem_chemical_unverified"],
+      "source_ids": ["icar_india", "cibrc_dppqs"],
+      "verification_status": "pending_expert_verification",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "chilli/leaf_curl_virus",
+      "crop": "chilli",
+      "disease_name": "Chilli Leaf Curl Virus (Educational Reference Only)",
+      "pathogen_or_cause": "Begomovirus (transmitted by whiteflies, Bemisia tabaci)",
+      "symptoms": "Severe upward or downward curling, vein clearing, puckering, shortened internodes, and bushy stunted plant growth.",
+      "description": "Important field viral disease NOT included in the current 24-class AI classifier; documented here for farmer awareness and expert referral.",
+      "prevention": [
+        "Use virus-free seedlings raised under 40-mesh insect-proof nets.",
+        "Rogue and destroy early infected plants to curb spread.",
+        "Monitor and manage whitefly vectors using yellow sticky traps and border crops."
+      ],
+      "remedy_ids": ["rem_chilli_cultural_nat", "rem_chilli_neem_bio", "rem_chemical_unverified"],
+      "source_ids": ["nhb_india", "icar_india", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "radish/black_leaf_spot",
+      "crop": "radish",
+      "disease_name": "Radish Black Leaf Spot (Alternaria)",
+      "pathogen_or_cause": "Alternaria raphani / Alternaria alternata — fungal",
+      "symptoms": "Small yellowish raised specks expanding into dark brown to black spots with concentric rings on leaves; severe weather spreads lesions to stems.",
+      "description": "Seed- and residue-borne fungal leaf spot favored by rainy, foggy, or humid conditions.",
+      "prevention": [
+        "Sow certified disease-free seed.",
+        "Rotate away from cruciferous crops for 2-3 years.",
+        "Destroy post-harvest crop residues and avoid overhead evening watering."
+      ],
+      "remedy_ids": ["rem_radish_cultural_nat", "rem_radish_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "icar_india", "nhb_india", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "radish/downy_mildew",
+      "crop": "radish",
+      "disease_name": "Radish Downy Mildew",
+      "pathogen_or_cause": "Hyaloperonospora parasitica — oomycete",
+      "symptoms": "Angular pale green to yellow lesions on the upper leaf surface accompanied by purplish-white to gray downy growth underneath.",
+      "description": "Cool-to-moderate wet-weather oomycete disease spreading via airborne sporangia and soil oospores.",
+      "prevention": [
+        "Maintain wide row spacing for air circulation.",
+        "Ensure good field drainage and remove brassica weed hosts.",
+        "Deep summer ploughing reduces resting oospores."
+      ],
+      "remedy_ids": ["rem_radish_cultural_nat", "rem_radish_bio", "rem_chemical_unverified"],
+      "source_ids": ["tnau_agritech", "icar_india", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "radish/mosaic_virus",
+      "crop": "radish",
+      "disease_name": "Radish Mosaic Virus",
+      "pathogen_or_cause": "Viral (predominantly aphid-transmitted)",
+      "symptoms": "Chlorotic pale green and yellow mottling between leaf veins, mild distortion, and reduced root/leaf vigor.",
+      "description": "Insect-vectored viral condition with no direct curative chemical spray; prevention focuses on clean seed, roguing, and aphid control.",
+      "prevention": [
+        "Rogue and remove early mosaic-infected plants.",
+        "Clear alternate weed hosts around field margins.",
+        "Use yellow sticky traps and reflective mulch to deter aphids."
+      ],
+      "remedy_ids": ["rem_radish_cultural_nat", "rem_radish_bio", "rem_chemical_unverified"],
+      "source_ids": ["nhb_india", "icar_india", "cibrc_dppqs"],
+      "verification_status": "verified",
+      "last_reviewed": "2026-12-18"
+    },
+    {
+      "disease_id": "radish/flea_beetle",
+      "crop": "radish",
+      "disease_name": "Radish Flea Beetle Damage",
+      "pathogen_or_cause": "Phyllotreta spp. — insect pest",
+      "symptoms": "Numerous tiny round shot-hole perforations across leaf blades, especially damaging on young emerging seedlings.",
+      "description": "Chewing insect damage rather than a fungal or viral infection; seedlings are most vulnerable.",
+      "prevention": [
+        "Keep fields free of cruciferous weeds between crops.",
+        "Use fine insect-mesh covers on young beds where practical.",
+        "Ensure vigorous early seedling growth with good soil moisture."
+      ],
+      "remedy_ids": ["rem_radish_cultural_nat", "rem_radish_bio", "rem_chemical_unverified"],
+      "source_ids": ["icar_india", "cibrc_dppqs"],
+      "verification_status": "pending_expert_verification",
+      "last_reviewed": "2026-12-18"
+    }
+  ]
+}

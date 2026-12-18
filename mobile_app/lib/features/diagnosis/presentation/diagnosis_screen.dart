@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/disease_classifier.dart';
 import '../data/image_preprocessor.dart';
@@ -14,18 +15,24 @@ import '../domain/prediction_result.dart';
 typedef ImageBytesPicker = Future<Uint8List?> Function(ImageSource source);
 typedef CameraPermissionRequester = Future<bool> Function();
 
-/// Main offline screening screen for AgriVision AI (Step 4).
+/// Main offline screening screen for AgriVision AI (Step 4 & Step 5 safe link).
 class DiagnosisScreen extends StatefulWidget {
   const DiagnosisScreen({
     super.key,
     this.classifier,
     this.imageBytesPicker,
     this.cameraPermissionRequester,
+    this.selectedCrop = CropType.tomato,
+    this.onCropChanged,
+    this.onOpenGeneralCropGuide,
   });
 
   final DiseaseClassifier? classifier;
   final ImageBytesPicker? imageBytesPicker;
   final CameraPermissionRequester? cameraPermissionRequester;
+  final CropType selectedCrop;
+  final ValueChanged<CropType>? onCropChanged;
+  final ValueChanged<CropType>? onOpenGeneralCropGuide;
 
   @override
   State<DiagnosisScreen> createState() => _DiagnosisScreenState();
@@ -36,7 +43,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   late final bool _ownsClassifier;
   final ImagePicker _picker = ImagePicker();
 
-  CropType _selectedCrop = CropType.tomato;
+  late CropType _selectedCrop;
   bool _initializingModel = true;
   String? _modelError;
 
@@ -48,9 +55,19 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   @override
   void initState() {
     super.initState();
+    _selectedCrop = widget.selectedCrop;
     _ownsClassifier = widget.classifier == null;
     _classifier = widget.classifier ?? LiteRtDiseaseClassifier();
     _initModel();
+  }
+
+  @override
+  void didUpdateWidget(covariant DiagnosisScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedCrop != oldWidget.selectedCrop &&
+        widget.selectedCrop != _selectedCrop) {
+      _selectedCrop = widget.selectedCrop;
+    }
   }
 
   Future<void> _initModel() async {
@@ -169,6 +186,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
 
   Future<void> _reanalyzeForCrop(CropType crop) async {
     setState(() => _selectedCrop = crop);
+    widget.onCropChanged?.call(crop);
     if (_selectedImageBytes == null || !_classifier.isReady) return;
     setState(() => _processingImage = true);
     try {
@@ -198,73 +216,64 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          AppConstants.appName,
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
+  void _showExpertDialog(BuildContext context, AppLocalizations l10n) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.t('expert_dialog_title')),
+        content: Text(l10n.t('expert_dialog_body')),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Chip(
-              backgroundColor: AppTheme.paleGreen,
-              side: BorderSide.none,
-              label: const Text(
-                'OFFLINE',
-                style: TextStyle(
-                  color: AppTheme.forestGreen,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l10n.t('close_btn')),
           ),
         ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildModelStatusBanner(),
-              const SizedBox(height: 14),
-              _buildCropSelectorCard(),
-              const SizedBox(height: 14),
-              _buildCaptureCard(),
-              if (_imageError != null) ...[
-                const SizedBox(height: 14),
-                _buildErrorCard(_imageError!),
-              ],
-              if (_processingImage) ...[
-                const SizedBox(height: 16),
-                const Center(child: CircularProgressIndicator()),
-              ],
-              if (_selectedImageBytes != null && !_processingImage) ...[
-                const SizedBox(height: 14),
-                _buildPreviewCard(),
-              ],
-              if (_result != null && !_processingImage) ...[
-                const SizedBox(height: 14),
-                _buildQualityCard(_result!.qualityReport),
-                const SizedBox(height: 14),
-                _result!.isReliable
-                    ? _buildSupportedResultCard(_result!)
-                    : _buildUncertaintyFallbackCard(_result!),
-              ],
-              const SizedBox(height: 14),
-              _buildLimitationNoticeCard(),
-            ],
-          ),
-        ),
       ),
     );
   }
 
-  Widget _buildModelStatusBanner() {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildModelStatusBanner(l10n),
+          const SizedBox(height: 14),
+          _buildCropSelectorCard(l10n),
+          const SizedBox(height: 14),
+          _buildCaptureCard(l10n),
+          if (_imageError != null) ...[
+            const SizedBox(height: 14),
+            _buildErrorCard(_imageError!),
+          ],
+          if (_processingImage) ...[
+            const SizedBox(height: 16),
+            const Center(child: CircularProgressIndicator()),
+          ],
+          if (_selectedImageBytes != null && !_processingImage) ...[
+            const SizedBox(height: 14),
+            _buildPreviewCard(l10n),
+          ],
+          if (_result != null && !_processingImage) ...[
+            const SizedBox(height: 14),
+            _buildQualityCard(l10n, _result!.qualityReport),
+            const SizedBox(height: 14),
+            _result!.isReliable
+                ? _buildSupportedResultCard(l10n, _result!)
+                : _buildUncertaintyFallbackCard(context, l10n, _result!),
+          ],
+          const SizedBox(height: 14),
+          _buildLimitationNoticeCard(l10n),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModelStatusBanner(AppLocalizations l10n) {
     if (_initializingModel) {
       return Container(
         padding: const EdgeInsets.all(12),
@@ -272,17 +281,17 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           color: AppTheme.paleGreen,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Row(
+        child: Row(
           children: [
-            SizedBox(
+            const SizedBox(
               width: 16,
               height: 16,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(width: 10),
+            const SizedBox(width: 10),
             Text(
-              'Loading offline AI model...',
-              style: TextStyle(color: AppTheme.forestGreen),
+              l10n.t('model_loading'),
+              style: const TextStyle(color: AppTheme.forestGreen),
             ),
           ],
         ),
@@ -300,9 +309,9 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Offline Model Unavailable',
-              style: TextStyle(
+            Text(
+              l10n.t('model_unavailable'),
+              style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 color: AppTheme.warningAmber,
               ),
@@ -312,7 +321,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
             const SizedBox(height: 8),
             OutlinedButton(
               onPressed: _initModel,
-              child: const Text('Retry Load'),
+              child: Text(l10n.t('retry_load')),
             ),
           ],
         ),
@@ -331,7 +340,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'On-device model ready (${_classifier.activeModelName ?? "LiteRT"}, 24 classes)',
+              '${l10n.t('model_ready')} (${_classifier.activeModelName ?? "LiteRT"}, 24 classes)',
               style: const TextStyle(
                 color: AppTheme.forestGreen,
                 fontSize: 13,
@@ -344,25 +353,25 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     );
   }
 
-  Widget _buildCropSelectorCard() {
+  Widget _buildCropSelectorCard(AppLocalizations l10n) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '1. Select Crop (User-Provided)',
-              style: TextStyle(
+            Text(
+              l10n.t('select_crop_title'),
+              style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 15,
                 color: AppTheme.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Crop selection is user-provided information used to filter the verified 24-class model outputs. The app does not automatically guarantee the image matches this crop.',
-              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+            Text(
+              l10n.t('select_crop_hint'),
+              style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -371,7 +380,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               children: CropType.values.map((crop) {
                 final selected = crop == _selectedCrop;
                 return ChoiceChip(
-                  label: Text(crop.displayName),
+                  label: Text(l10n.cropName(crop)),
                   selected: selected,
                   selectedColor: AppTheme.paleGreen,
                   checkmarkColor: AppTheme.forestGreen,
@@ -392,16 +401,16 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     );
   }
 
-  Widget _buildCaptureCard() {
+  Widget _buildCaptureCard(AppLocalizations l10n) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '2. Capture or Choose Leaf Photo',
-              style: TextStyle(
+            Text(
+              l10n.t('capture_title'),
+              style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 15,
                 color: AppTheme.textPrimary,
@@ -415,9 +424,9 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppTheme.borderSubtle),
               ),
-              child: const Text(
-                'Capture a clear, well-lit close-up of a single leaf. Avoid distant whole-plant shots, heavy shadows, or multiple overlapping leaves.',
-                style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
+              child: Text(
+                l10n.t('capture_guide'),
+                style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
               ),
             ),
             const SizedBox(height: 12),
@@ -429,7 +438,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                         ? null
                         : () => _handlePickImage(ImageSource.camera),
                     icon: const Icon(Icons.camera_alt_outlined),
-                    label: const Text('Camera'),
+                    label: Text(l10n.t('camera_btn')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -439,7 +448,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                         ? null
                         : () => _handlePickImage(ImageSource.gallery),
                     icon: const Icon(Icons.photo_library_outlined),
-                    label: const Text('Gallery'),
+                    label: Text(l10n.t('gallery_btn')),
                   ),
                 ),
               ],
@@ -450,7 +459,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     );
   }
 
-  Widget _buildPreviewCard() {
+  Widget _buildPreviewCard(AppLocalizations l10n) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -461,13 +470,13 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Selected Image (${_selectedCrop.displayName})',
+                  '${l10n.t('selected_image')} (${l10n.cropName(_selectedCrop)})',
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                 ),
                 TextButton.icon(
                   onPressed: _resetSelection,
                   icon: const Icon(Icons.refresh, size: 18),
-                  label: const Text('Retake'),
+                  label: Text(l10n.t('retake_btn')),
                 ),
               ],
             ),
@@ -487,16 +496,16 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     );
   }
 
-  Widget _buildQualityCard(ImageQualityReport q) {
+  Widget _buildQualityCard(AppLocalizations l10n, ImageQualityReport q) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Local Image Quality Check',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+            Text(
+              l10n.t('quality_title'),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -546,7 +555,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     );
   }
 
-  Widget _buildSupportedResultCard(DiagnosisResult r) {
+  Widget _buildSupportedResultCard(AppLocalizations l10n, DiagnosisResult r) {
     final scorePct = (r.topWithinCrop.softmaxScore * 100).toStringAsFixed(1);
     final marginPct = (r.withinCropMargin * 100).toStringAsFixed(1);
     return Card(
@@ -561,7 +570,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                 const Icon(Icons.eco, color: AppTheme.forestGreen),
                 const SizedBox(width: 8),
                 Text(
-                  '${r.selectedCrop.displayName} — Screening Result',
+                  '${l10n.cropName(r.selectedCrop)} — ${l10n.t('screening_result_title')}',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
@@ -587,7 +596,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
             if (r.secondWithinCrop != null) ...[
               const SizedBox(height: 4),
               Text(
-                'Next candidate in ${r.selectedCrop.displayName}: ${r.secondWithinCrop!.diseaseDisplayName} (${(r.secondWithinCrop!.softmaxScore * 100).toStringAsFixed(1)}%)',
+                'Next candidate in ${l10n.cropName(r.selectedCrop)}: ${r.secondWithinCrop!.diseaseDisplayName} (${(r.secondWithinCrop!.softmaxScore * 100).toStringAsFixed(1)}%)',
                 style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
               ),
             ],
@@ -599,18 +608,31 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppTheme.mutedGold.withValues(alpha: 0.7)),
               ),
-              child: const Text(
-                'Note: Softmax scores are un-calibrated model outputs and do not guarantee accuracy on field photos. Confirm with an agricultural expert before taking action.',
-                style: TextStyle(fontSize: 12, color: AppTheme.textPrimary),
+              child: Text(
+                l10n.t('softmax_caution'),
+                style: const TextStyle(fontSize: 12, color: AppTheme.textPrimary),
               ),
             ),
+            if (widget.onOpenGeneralCropGuide != null) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () =>
+                    widget.onOpenGeneralCropGuide!(r.selectedCrop),
+                icon: const Icon(Icons.menu_book_outlined),
+                label: Text(l10n.t('open_crop_guide_btn')),
+              ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildUncertaintyFallbackCard(DiagnosisResult r) {
+  Widget _buildUncertaintyFallbackCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    DiagnosisResult r,
+  ) {
     return Card(
       color: AppTheme.mutedGoldBg,
       shape: RoundedRectangleBorder(
@@ -622,24 +644,28 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.help_outline, color: AppTheme.warningAmber),
-                SizedBox(width: 8),
-                Text(
-                  'Uncertain Prediction — Safe Fallback',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                    color: AppTheme.warningAmber,
+                const Icon(Icons.help_outline, color: AppTheme.warningAmber),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.t('uncertain_title'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: AppTheme.warningAmber,
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            const Text(
-              AppConstants.uncertaintyFallbackMessage,
-              style: TextStyle(
+            Text(
+              l10n.langCode == 'en'
+                  ? AppConstants.uncertaintyFallbackMessage
+                  : l10n.t('uncertainty_fallback'),
+              style: const TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimary,
@@ -663,7 +689,28 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               child: ElevatedButton.icon(
                 onPressed: _resetSelection,
                 icon: const Icon(Icons.camera_alt_outlined),
-                label: const Text('Retake / Choose Another Image'),
+                label: Text(l10n.t('retake_other_btn')),
+              ),
+            ),
+            if (widget.onOpenGeneralCropGuide != null) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      widget.onOpenGeneralCropGuide!(r.selectedCrop),
+                  icon: const Icon(Icons.menu_book_outlined),
+                  label: Text(l10n.t('open_crop_guide_btn')),
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton.icon(
+                onPressed: () => _showExpertDialog(context, l10n),
+                icon: const Icon(Icons.support_agent_outlined),
+                label: Text(l10n.t('consult_expert_btn')),
               ),
             ),
           ],
@@ -691,7 +738,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     );
   }
 
-  Widget _buildLimitationNoticeCard() {
+  Widget _buildLimitationNoticeCard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -699,9 +746,9 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppTheme.borderSubtle),
       ),
-      child: const Text(
-        AppConstants.fieldLimitationNotice,
-        style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+      child: Text(
+        l10n.t('field_limitation_notice'),
+        style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
       ),
     );
   }

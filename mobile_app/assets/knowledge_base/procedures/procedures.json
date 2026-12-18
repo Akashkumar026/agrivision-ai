@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "last_reviewed": "2026-12-18",
+  "procedures": [
+    {
+      "procedure_id": "proc_leaf_photo",
+      "title": "How to Capture a Useful Leaf Photo",
+      "steps": [
+        "Select a single affected leaf and hold the camera close enough so the leaf fills most of the frame.",
+        "Use bright, even natural daylight without harsh shadows or glare.",
+        "Keep the phone steady until focus is sharp on the spots or lesions.",
+        "Remember: automated screening is educational only and cannot replace an agronomist in wide-field scenes."
+      ],
+      "verification_status": "verified"
+    },
+    {
+      "procedure_id": "proc_expert_consult",
+      "title": "Preparing for Agricultural Expert Consultation",
+      "steps": [
+        "Note the crop variety, planting date, and recent weather (rain, fog, heat).",
+        "Record whether symptoms started on older lower leaves, new upper leaves, or stems/panicles.",
+        "Show clear close-up and whole-plant photos to your local Krishi Vigyan Kendra (KVK) or agricultural extension officer.",
+        "Before applying any chemical product, verify the registered crop-disease label, exact dose, PPE, and pre-harvest interval."
+      ],
+      "verification_status": "verified"
+    },
+    {
+      "procedure_id": "proc_field_sanitation",
+      "title": "General Offline Field Sanitation Checklist",
+      "steps": [
+        "Inspect nursery seedlings and reject plants showing spots, rot, or severe curling.",
+        "Remove weed hosts along field bunds that harbor fungi or insect vectors.",
+        "Collect and destroy or deeply bury heavily diseased residues after harvest.",
+        "Rotate with non-host crops to break recurring soil- and residue-borne diseases."
+      ],
+      "verification_status": "verified"
+    }
+  ]
+}

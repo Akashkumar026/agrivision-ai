@@ -1,12 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/constants/app_constants.dart';
+import 'core/l10n/app_localizations.dart';
 import 'core/theme/app_theme.dart';
+import 'features/assistance/data/knowledge_base_repository.dart';
+import 'features/assistance/presentation/assistance_screen.dart';
+import 'features/diagnosis/data/disease_classifier.dart';
+import 'features/diagnosis/domain/crop_type.dart';
 import 'features/diagnosis/presentation/diagnosis_screen.dart';
 
 /// Root widget for the AgriVision AI mobile application.
-class AgriVisionApp extends StatelessWidget {
-  const AgriVisionApp({super.key});
+class AgriVisionApp extends StatefulWidget {
+  const AgriVisionApp({
+    super.key,
+    this.classifier,
+    this.knowledgeRepository,
+    this.initialLocale = const Locale('en'),
+  });
+
+  final DiseaseClassifier? classifier;
+  final KnowledgeBaseRepository? knowledgeRepository;
+  final Locale initialLocale;
+
+  @override
+  State<AgriVisionApp> createState() => _AgriVisionAppState();
+}
+
+class _AgriVisionAppState extends State<AgriVisionApp> {
+  late Locale _locale;
+  int _tabIndex = 0;
+  CropType _selectedCrop = CropType.tomato;
+
+  @override
+  void initState() {
+    super.initState();
+    _locale = widget.initialLocale;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +44,107 @@ class AgriVisionApp extends StatelessWidget {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const DiagnosisScreen(),
+      locale: _locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: Builder(
+        builder: (ctx) {
+          final l10n = AppLocalizations.of(ctx);
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(
+                l10n.t('app_name'),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              actions: [
+                PopupMenuButton<Locale>(
+                  tooltip: l10n.t('language_label'),
+                  icon: const Icon(Icons.translate),
+                  onSelected: (loc) => setState(() => _locale = loc),
+                  itemBuilder: (_) => AppLocalizations.supportedLocales
+                      .map(
+                        (loc) => PopupMenuItem<Locale>(
+                          value: loc,
+                          child: Row(
+                            children: [
+                              if (loc.languageCode == _locale.languageCode)
+                                const Icon(Icons.check,
+                                    size: 16, color: AppTheme.forestGreen)
+                              else
+                                const SizedBox(width: 16),
+                              const SizedBox(width: 8),
+                              Text(AppLocalizations.languageDisplayName(
+                                  loc.languageCode)),
+                            ],
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Chip(
+                    backgroundColor: AppTheme.paleGreen,
+                    side: BorderSide.none,
+                    label: Text(
+                      l10n.t('offline_badge'),
+                      style: const TextStyle(
+                        color: AppTheme.forestGreen,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            body: SafeArea(
+              child: IndexedStack(
+                index: _tabIndex,
+                children: [
+                  DiagnosisScreen(
+                    classifier: widget.classifier,
+                    selectedCrop: _selectedCrop,
+                    onCropChanged: (c) => setState(() => _selectedCrop = c),
+                    onOpenGeneralCropGuide: (c) => setState(() {
+                      _selectedCrop = c;
+                      _tabIndex = 1;
+                    }),
+                  ),
+                  FarmerAssistanceScreen(
+                    selectedCrop: _selectedCrop,
+                    onCropChanged: (c) => setState(() => _selectedCrop = c),
+                    repository: widget.knowledgeRepository,
+                  ),
+                ],
+              ),
+            ),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _tabIndex,
+              backgroundColor: AppTheme.pureWhite,
+              indicatorColor: AppTheme.paleGreen,
+              onDestinationSelected: (idx) => setState(() => _tabIndex = idx),
+              destinations: [
+                NavigationDestination(
+                  icon: const Icon(Icons.camera_alt_outlined),
+                  selectedIcon: const Icon(Icons.camera_alt, color: AppTheme.forestGreen),
+                  label: l10n.t('nav_screening'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.menu_book_outlined),
+                  selectedIcon: const Icon(Icons.menu_book, color: AppTheme.forestGreen),
+                  label: l10n.t('nav_assistance'),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
