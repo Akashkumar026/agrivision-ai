@@ -2,6 +2,23 @@ import 'dart:math' as math;
 
 import 'crop_type.dart';
 
+enum QualityIssueCode {
+  blurred,
+  tooDark,
+  overexposed,
+  lowFoliage,
+}
+
+class QualityIssue {
+  const QualityIssue({
+    required this.code,
+    this.numericValue,
+  });
+
+  final QualityIssueCode code;
+  final double? numericValue;
+}
+
 /// Heuristic local image quality assessment (does not resolve domain shift).
 class ImageQualityReport {
   const ImageQualityReport({
@@ -12,6 +29,7 @@ class ImageQualityReport {
     required this.foliageRatio,
     required this.centerFoliageRatio,
     required this.issues,
+    this.structuredIssues = const [],
   });
 
   final int width;
@@ -21,8 +39,34 @@ class ImageQualityReport {
   final double foliageRatio;
   final double centerFoliageRatio;
   final List<String> issues;
+  final List<QualityIssue> structuredIssues;
 
-  bool get isAcceptable => issues.isEmpty;
+  bool get isAcceptable => issues.isEmpty && structuredIssues.isEmpty;
+}
+
+enum UncertaintyReasonCode {
+  qualityIssue,
+  cropMismatch,
+  narrowWithinCropMargin,
+  lowGlobalSeparation,
+}
+
+class UncertaintyReason {
+  const UncertaintyReason({
+    required this.code,
+    this.qualityIssue,
+    this.globalTopLabel,
+    this.selectedCrop,
+    this.topWithinLabel,
+    this.secondWithinLabel,
+  });
+
+  final UncertaintyReasonCode code;
+  final QualityIssue? qualityIssue;
+  final String? globalTopLabel;
+  final CropType? selectedCrop;
+  final String? topWithinLabel;
+  final String? secondWithinLabel;
 }
 
 class ClassScore {
@@ -54,6 +98,7 @@ class DiagnosisResult {
     required this.globalMargin,
     required this.isReliable,
     required this.uncertaintyReasons,
+    this.structuredReasons = const [],
     required this.inferenceMs,
     required this.withinCropScores,
   });
@@ -69,6 +114,7 @@ class DiagnosisResult {
   final double globalMargin;
   final bool isReliable;
   final List<String> uncertaintyReasons;
+  final List<UncertaintyReason> structuredReasons;
   final int inferenceMs;
   final List<ClassScore> withinCropScores;
 }
@@ -142,27 +188,66 @@ abstract final class DiagnosisEvaluator {
         ? globalTop.softmaxScore
         : (globalTop.softmaxScore - globalSecond.softmaxScore);
 
-    // Conservative multi-signal uncertainty checks (not a calibrated probability threshold).
     final reasons = <String>[];
+    final structured = <UncertaintyReason>[];
+
     if (!qualityReport.isAcceptable) {
       reasons.addAll(qualityReport.issues);
+      if (qualityReport.structuredIssues.isNotEmpty) {
+        for (final qi in qualityReport.structuredIssues) {
+          structured.add(
+            UncertaintyReason(
+              code: UncertaintyReasonCode.qualityIssue,
+              qualityIssue: qi,
+            ),
+          );
+        }
+      } else {
+        for (var i = 0; i < qualityReport.issues.length; i++) {
+          structured.add(
+            const UncertaintyReason(code: UncertaintyReasonCode.qualityIssue),
+          );
+        }
+      }
     }
+
     if (globalTop.crop != selectedCrop && withinSum < 0.25) {
       reasons.add(
         'Model features align more strongly with ${globalTop.crop?.displayName ?? "another crop"} '
         '(${globalTop.diseaseDisplayName}) than with ${selectedCrop.displayName}. '
         'This can happen with wide-angle backgrounds or mismatched crop selection.',
       );
+      structured.add(
+        UncertaintyReason(
+          code: UncertaintyReasonCode.cropMismatch,
+          globalTopLabel: globalTop.rawLabel,
+          selectedCrop: selectedCrop,
+        ),
+      );
     }
+
     final topWithinRatio = withinSum > 0 ? (topWithin.softmaxScore / withinSum) : 0.0;
     if (withinMargin < 0.15 && topWithinRatio < 0.65) {
       reasons.add(
         'Ambiguous signal between ${topWithin.diseaseDisplayName} and '
         '${secondWithin?.diseaseDisplayName ?? "other classes"} (narrow top-1/top-2 margin).',
       );
+      structured.add(
+        UncertaintyReason(
+          code: UncertaintyReasonCode.narrowWithinCropMargin,
+          topWithinLabel: topWithin.rawLabel,
+          secondWithinLabel: secondWithin?.rawLabel,
+        ),
+      );
     }
+
     if (globalMargin < 0.10) {
       reasons.add('Low separation between top two global model outputs.');
+      structured.add(
+        const UncertaintyReason(
+          code: UncertaintyReasonCode.lowGlobalSeparation,
+        ),
+      );
     }
 
     return DiagnosisResult(
@@ -177,6 +262,7 @@ abstract final class DiagnosisEvaluator {
       globalMargin: globalMargin,
       isReliable: reasons.isEmpty,
       uncertaintyReasons: reasons,
+      structuredReasons: structured,
       inferenceMs: inferenceMs,
       withinCropScores: cropScores,
     );

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:agrivision_ai/app.dart';
 import 'package:agrivision_ai/core/l10n/app_localizations.dart';
+import 'package:agrivision_ai/core/l10n/locale_repository.dart';
 import 'package:agrivision_ai/features/assistance/data/knowledge_base_repository.dart';
 import 'package:agrivision_ai/features/assistance/domain/knowledge_models.dart';
 import 'package:agrivision_ai/features/cost_estimator/data/cost_estimate_repository.dart';
@@ -176,6 +177,18 @@ void main() {
       await repo.deleteById('est_1');
       expect(await repo.loadAll(), isEmpty);
     });
+
+    test('LocalLocaleRepository persists supported language and rejects invalid codes', () async {
+      SharedPreferences.setMockInitialValues({});
+      final localeRepo = LocalLocaleRepository();
+      expect((await localeRepo.loadSavedLocale()).languageCode, 'en');
+
+      await localeRepo.saveLocale(const Locale('ta'));
+      expect((await localeRepo.loadSavedLocale()).languageCode, 'ta');
+
+      await localeRepo.saveLocale(const Locale('fr'));
+      expect((await localeRepo.loadSavedLocale()).languageCode, 'ta');
+    });
   });
 
   group('Cost Estimator UI & Multilingual Widget Tests', () {
@@ -218,8 +231,21 @@ void main() {
 
       expect(find.textContaining('Tomato — ₹7,000.00'), findsOneWidget);
 
+      // Tapping delete opens confirmation dialog; Cancel preserves record
       await tester.ensureVisible(find.byIcon(Icons.delete_outline));
       await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete Saved Record?'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Tomato — ₹7,000.00'), findsOneWidget);
+
+      // Confirming Delete removes record
+      await tester.ensureVisible(find.byIcon(Icons.delete_outline));
+      await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
       expect(find.text('No saved estimates yet.'), findsOneWidget);
     });

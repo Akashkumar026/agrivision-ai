@@ -3,12 +3,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/l10n/app_localizations.dart';
+import 'core/l10n/locale_repository.dart';
 import 'core/theme/app_theme.dart';
 import 'features/assistance/data/knowledge_base_repository.dart';
 import 'features/assistance/presentation/assistance_screen.dart';
 import 'features/cost_estimator/data/cost_estimate_repository.dart';
 import 'features/cost_estimator/presentation/cost_estimator_screen.dart';
 import 'features/diagnosis/data/disease_classifier.dart';
+import 'features/diagnosis/data/screening_history_repository.dart';
 import 'features/diagnosis/domain/crop_type.dart';
 import 'features/diagnosis/presentation/diagnosis_screen.dart';
 
@@ -19,27 +21,45 @@ class AgriVisionApp extends StatefulWidget {
     this.classifier,
     this.knowledgeRepository,
     this.costRepository,
-    this.initialLocale = const Locale('en'),
+    this.localeRepository,
+    this.screeningHistoryRepository,
+    this.initialLocale,
   });
 
   final DiseaseClassifier? classifier;
   final KnowledgeBaseRepository? knowledgeRepository;
   final CostEstimateRepository? costRepository;
-  final Locale initialLocale;
+  final LocaleRepository? localeRepository;
+  final ScreeningHistoryRepository? screeningHistoryRepository;
+  final Locale? initialLocale;
 
   @override
   State<AgriVisionApp> createState() => _AgriVisionAppState();
 }
 
 class _AgriVisionAppState extends State<AgriVisionApp> {
+  late final LocaleRepository _localeRepository;
   late Locale _locale;
+  bool _userPickedLocale = false;
   int _tabIndex = 0;
   CropType _selectedCrop = CropType.tomato;
 
   @override
   void initState() {
     super.initState();
-    _locale = widget.initialLocale;
+    _localeRepository = widget.localeRepository ?? LocalLocaleRepository();
+    _locale = widget.initialLocale ?? const Locale('en');
+    if (widget.initialLocale == null) {
+      _restoreSavedLocale();
+    }
+  }
+
+  Future<void> _restoreSavedLocale() async {
+    final saved = await _localeRepository.loadSavedLocale();
+    if (!mounted || _userPickedLocale) return;
+    if (saved.languageCode != _locale.languageCode) {
+      setState(() => _locale = saved);
+    }
   }
 
   @override
@@ -77,7 +97,11 @@ class _AgriVisionAppState extends State<AgriVisionApp> {
                 PopupMenuButton<Locale>(
                   tooltip: l10n.t('language_label'),
                   icon: const Icon(Icons.translate),
-                  onSelected: (loc) => setState(() => _locale = loc),
+                  onSelected: (loc) {
+                    _userPickedLocale = true;
+                    setState(() => _locale = loc);
+                    _localeRepository.saveLocale(loc);
+                  },
                   itemBuilder: (_) => AppLocalizations.supportedLocales
                       .map(
                         (loc) => PopupMenuItem<Locale>(
@@ -121,6 +145,7 @@ class _AgriVisionAppState extends State<AgriVisionApp> {
                 children: [
                   DiagnosisScreen(
                     classifier: widget.classifier,
+                    historyRepository: widget.screeningHistoryRepository,
                     selectedCrop: _selectedCrop,
                     onCropChanged: (c) => setState(() => _selectedCrop = c),
                     onOpenGeneralCropGuide: (c) => setState(() {

@@ -116,6 +116,31 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
     }
   }
 
+  Future<void> _confirmAndDeleteSaved(AppLocalizations l10n, String id) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.t('delete_confirm_title')),
+        content: Text(l10n.t('delete_confirm_cost_body')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.t('cancel_btn')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              l10n.t('cost_delete_btn'),
+              style: const TextStyle(color: AppTheme.warningAmber),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _deleteSaved(id);
+  }
+
   Future<void> _deleteSaved(String id) async {
     await _repo.deleteById(id);
     _compareIds.remove(id);
@@ -522,7 +547,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
                 trailing: IconButton(
                   tooltip: l10n.t('cost_delete_btn'),
                   icon: const Icon(Icons.delete_outline, color: AppTheme.warningAmber),
-                  onPressed: () => _deleteSaved(rec.id),
+                  onPressed: () => _confirmAndDeleteSaved(l10n, rec.id),
                 ),
               ),
             );
@@ -552,11 +577,12 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'A: ${l10n.cropName(cmp.first.crop)} — ${CostCalculator.formatInr(cmp.first.totalCost)}',
+              'A: ${l10n.cropName(cmp.first.crop)} — ${CostCalculator.formatInr(cmp.first.totalCost)}${cmp.first.costPerAcre != null ? " (${l10n.t('cost_per_acre_label')}: ${CostCalculator.formatInr(cmp.first.costPerAcre!)})" : cmp.first.costPerPlant != null ? " (${l10n.t('cost_per_plant_label')}: ${CostCalculator.formatInr(cmp.first.costPerPlant!)})" : ""}',
               style: const TextStyle(fontSize: 13),
             ),
+            const SizedBox(height: 2),
             Text(
-              'B: ${l10n.cropName(cmp.second.crop)} — ${CostCalculator.formatInr(cmp.second.totalCost)}',
+              'B: ${l10n.cropName(cmp.second.crop)} — ${CostCalculator.formatInr(cmp.second.totalCost)}${cmp.second.costPerAcre != null ? " (${l10n.t('cost_per_acre_label')}: ${CostCalculator.formatInr(cmp.second.costPerAcre!)})" : cmp.second.costPerPlant != null ? " (${l10n.t('cost_per_plant_label')}: ${CostCalculator.formatInr(cmp.second.costPerPlant!)})" : ""}',
               style: const TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 4),

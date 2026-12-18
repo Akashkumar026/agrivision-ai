@@ -153,7 +153,7 @@ void main() {
     expect(find.text('Estimate Comparison'), findsOneWidget);
   });
 
-  testWidgets('Small-screen (320x568) layout renders cleanly without overflow across EN, TA, HI, TE', (
+  testWidgets('Small-screen (320x568) and normal (412x915) layouts render cleanly across EN, TA, HI, TE with locale persistence', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -161,29 +161,57 @@ void main() {
       () => OfflineAssetKnowledgeBaseRepository().load(),
     );
 
-    await tester.binding.setSurfaceSize(const Size(320, 568));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    for (final loc in AppLocalizations.supportedLocales) {
-      await tester.pumpWidget(
-        AgriVisionApp(
-          key: ValueKey(loc.languageCode),
-          initialLocale: loc,
-          classifier: _NoOpClassifier(),
-          knowledgeRepository: _PreloadedKbRepo(kbData!),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
+    for (final size in const [Size(320, 568), Size(412, 915)]) {
+      await tester.binding.setSurfaceSize(size);
+      for (final loc in AppLocalizations.supportedLocales) {
+        await tester.pumpWidget(
+          AgriVisionApp(
+            key: ValueKey('${size.width}_${loc.languageCode}'),
+            initialLocale: loc,
+            classifier: _NoOpClassifier(),
+            knowledgeRepository: _PreloadedKbRepo(kbData!),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
 
-      final l10n = AppLocalizations(loc);
-      await tester.tap(find.text(l10n.t('nav_assistance')));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
+        final l10n = AppLocalizations(loc);
+        await tester.tap(find.text(l10n.t('nav_assistance')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
 
-      await tester.tap(find.text(l10n.t('nav_cost')));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
+        await tester.tap(find.text(l10n.t('nav_cost')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
     }
+
+    // Verify user language selection persists across recreated AgriVisionApp
+    await tester.pumpWidget(
+      AgriVisionApp(
+        key: const ValueKey('persist_source'),
+        classifier: _NoOpClassifier(),
+        knowledgeRepository: _PreloadedKbRepo(kbData!),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.translate));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('తెలుగు'));
+    await tester.pumpAndSettle();
+    expect(find.text('అగ్రివిజన్ AI'), findsOneWidget);
+
+    // Simulate app restart without initialLocale
+    await tester.pumpWidget(
+      AgriVisionApp(
+        key: const ValueKey('persist_restarted'),
+        classifier: _NoOpClassifier(),
+        knowledgeRepository: _PreloadedKbRepo(kbData),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('అగ్రివిజన్ AI'), findsOneWidget);
   });
 }

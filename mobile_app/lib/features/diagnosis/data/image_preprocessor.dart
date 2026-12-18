@@ -44,9 +44,24 @@ class PreprocessedImage {
   }
 }
 
+enum InvalidImageReason {
+  empty,
+  corrupt,
+  tooSmall,
+}
+
 class InvalidImageException implements Exception {
-  InvalidImageException(this.message);
+  InvalidImageException(
+    this.message, {
+    this.reason = InvalidImageReason.corrupt,
+    this.width,
+    this.height,
+  });
+
   final String message;
+  final InvalidImageReason reason;
+  final int? width;
+  final int? height;
 
   @override
   String toString() => message;
@@ -68,12 +83,16 @@ class ImagePreprocessor {
 
   PreprocessedImage processBytes(Uint8List bytes) {
     if (bytes.isEmpty) {
-      throw InvalidImageException('Selected image file is empty.');
+      throw InvalidImageException(
+        'Selected image file is empty.',
+        reason: InvalidImageReason.empty,
+      );
     }
     final decoded = img.decodeImage(bytes);
     if (decoded == null) {
       throw InvalidImageException(
         'Unable to decode image. Please select a valid JPEG or PNG file.',
+        reason: InvalidImageReason.corrupt,
       );
     }
 
@@ -83,6 +102,9 @@ class ImagePreprocessor {
     if (origW < 64 || origH < 64) {
       throw InvalidImageException(
         'Image resolution (${origW}x$origH) is too small. Minimum 64x64 required.',
+        reason: InvalidImageReason.tooSmall,
+        width: origW,
+        height: origH,
       );
     }
 
@@ -150,7 +172,6 @@ class ImagePreprocessor {
         luma[y * w + x] = yVal;
         sumBright += yVal;
 
-        // Heuristic foliage detection (covers healthy green and chlorotic/diseased leaf tones)
         final isFoliage = (g > b * 1.04 && g >= r * 0.85 && yVal > 20 && yVal < 245);
         if (isFoliage) foliageCount++;
         if (x >= cMinX && x < cMaxX && y >= cMinY && y < cMaxY) {
@@ -160,7 +181,6 @@ class ImagePreprocessor {
       }
     }
 
-    // 4-neighbor discrete Laplacian variance for blur estimation
     var lapSum = 0.0;
     var lapSqSum = 0.0;
     var lapCount = 0;
@@ -184,20 +204,25 @@ class ImagePreprocessor {
     final centerFoliageRatio = centerTotal > 0 ? centerFoliage / centerTotal : 0.0;
 
     final issues = <String>[];
+    final structured = <QualityIssue>[];
     if (blurVar < 22.0) {
       issues.add(
         'Image appears blurred (sharpness score ${blurVar.toStringAsFixed(1)}). Hold the camera steady and focus on the leaf.',
       );
+      structured.add(QualityIssue(code: QualityIssueCode.blurred, numericValue: blurVar));
     }
     if (meanBright < 38.0) {
       issues.add('Lighting is too dark. Move to brighter natural light.');
+      structured.add(QualityIssue(code: QualityIssueCode.tooDark, numericValue: meanBright));
     } else if (meanBright > 232.0) {
       issues.add('Image is overexposed or washed out. Avoid harsh direct glare.');
+      structured.add(QualityIssue(code: QualityIssueCode.overexposed, numericValue: meanBright));
     }
     if (foliageRatio < 0.07 && centerFoliageRatio < 0.08) {
       issues.add(
         'Leaf not clearly visible or camera is too far away. Fill the frame with a single close-up leaf.',
       );
+      structured.add(QualityIssue(code: QualityIssueCode.lowFoliage, numericValue: foliageRatio));
     }
 
     return ImageQualityReport(
@@ -208,6 +233,7 @@ class ImagePreprocessor {
       foliageRatio: foliageRatio,
       centerFoliageRatio: centerFoliageRatio,
       issues: issues,
+      structuredIssues: structured,
     );
   }
 }

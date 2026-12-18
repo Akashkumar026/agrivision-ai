@@ -9,17 +9,20 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/disease_classifier.dart';
 import '../data/image_preprocessor.dart';
+import '../data/screening_history_repository.dart';
 import '../domain/crop_type.dart';
 import '../domain/prediction_result.dart';
 
 typedef ImageBytesPicker = Future<Uint8List?> Function(ImageSource source);
 typedef CameraPermissionRequester = Future<bool> Function();
+typedef _LocalizedErrorBuilder = String Function(AppLocalizations l10n);
 
 /// Main offline screening screen for AgriVision AI (Step 4 & Step 5 safe link).
 class DiagnosisScreen extends StatefulWidget {
   const DiagnosisScreen({
     super.key,
     this.classifier,
+    this.historyRepository,
     this.imageBytesPicker,
     this.cameraPermissionRequester,
     this.selectedCrop = CropType.tomato,
@@ -28,6 +31,7 @@ class DiagnosisScreen extends StatefulWidget {
   });
 
   final DiseaseClassifier? classifier;
+  final ScreeningHistoryRepository? historyRepository;
   final ImageBytesPicker? imageBytesPicker;
   final CameraPermissionRequester? cameraPermissionRequester;
   final CropType selectedCrop;
@@ -41,6 +45,7 @@ class DiagnosisScreen extends StatefulWidget {
 class _DiagnosisScreenState extends State<DiagnosisScreen> {
   late final DiseaseClassifier _classifier;
   late final bool _ownsClassifier;
+  late final ScreeningHistoryRepository _historyRepository;
   final ImagePicker _picker = ImagePicker();
 
   late CropType _selectedCrop;
@@ -50,7 +55,8 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   bool _processingImage = false;
   Uint8List? _selectedImageBytes;
   DiagnosisResult? _result;
-  String? _imageError;
+  _LocalizedErrorBuilder? _imageErrorBuilder;
+  List<ScreeningHistoryRecord> _history = const [];
 
   @override
   void initState() {
@@ -58,7 +64,61 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     _selectedCrop = widget.selectedCrop;
     _ownsClassifier = widget.classifier == null;
     _classifier = widget.classifier ?? LiteRtDiseaseClassifier();
+    _historyRepository =
+        widget.historyRepository ?? LocalScreeningHistoryRepository();
     _initModel();
+    _loadHistory();
+  }
+
+  Future<void> _loadHistory() async {
+    try {
+      final loaded = await _historyRepository.loadAll();
+      if (!mounted) return;
+      setState(() => _history = loaded);
+    } catch (_) {
+      // Keep UI functional even if local history read fails.
+    }
+  }
+
+  Future<void> _recordScreening(DiagnosisResult result) async {
+    try {
+      await _historyRepository.save(ScreeningHistoryRecord.fromDiagnosis(result));
+      final loaded = await _historyRepository.loadAll();
+      if (!mounted) return;
+      setState(() => _history = loaded);
+    } catch (_) {
+      // Ignore persistence failures without blocking screening results.
+    }
+  }
+
+  Future<void> _confirmAndDeleteHistory(
+    BuildContext context,
+    AppLocalizations l10n,
+    ScreeningHistoryRecord rec,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.t('delete_confirm_title')),
+        content: Text(l10n.t('delete_confirm_history_body')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.t('cancel_btn')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              l10n.t('cost_delete_btn'),
+              style: const TextStyle(color: AppTheme.warningAmber),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _historyRepository.deleteById(rec.id);
+    await _loadHistory();
   }
 
   @override
@@ -104,14 +164,12 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     if (status.isGranted) return true;
     if (status.isPermanentlyDenied && mounted) {
       setState(() {
-        _imageError =
-            'Camera permission is permanently denied. Enable it in Android App Settings or use Gallery.';
+        _imageErrorBuilder = (l10n) => l10n.t('cam_perm_permanent');
       });
       await openAppSettings();
     } else if (mounted) {
       setState(() {
-        _imageError =
-            'Camera permission denied. Please grant camera access or choose an image from Gallery.';
+        _imageErrorBuilder = (l10n) => l10n.t('cam_perm_denied');
       });
     }
     return false;
@@ -134,13 +192,14 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   Future<void> _handlePickImage(ImageSource source) async {
     if (_initializingModel || !_classifier.isReady) {
       setState(() {
-        _imageError = _modelError ?? 'Offline model is still loading.';
+        _imageErrorBuilder =
+            (l10n) => _modelError ?? l10n.t('model_still_loading');
       });
       return;
     }
 
     setState(() {
-      _imageError = null;
+      _imageErrorBuilder = null;
     });
 
     if (source == ImageSource.camera) {
@@ -166,19 +225,20 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
         _result = result;
         _processingImage = false;
       });
+      await _recordScreening(result);
     } on InvalidImageException catch (e) {
       if (!mounted) return;
       setState(() {
         _selectedImageBytes = null;
         _result = null;
-        _imageError = e.message;
+        _imageErrorBuilder = (l10n) => l10n.invalidImageError(e);
         _processingImage = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _result = null;
-        _imageError = 'Failed to analyze image: $e';
+        _imageErrorBuilder = (l10n) => '${l10n.t('analyze_failed')}: $e';
         _processingImage = false;
       });
     }
@@ -200,10 +260,11 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
         _result = result;
         _processingImage = false;
       });
+      await _recordScreening(result);
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _imageError = 'Re-evaluation failed: $e';
+        _imageErrorBuilder = (l10n) => '${l10n.t('reeval_failed')}: $e';
         _processingImage = false;
       });
     }
@@ -213,7 +274,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
     setState(() {
       _selectedImageBytes = null;
       _result = null;
-      _imageError = null;
+      _imageErrorBuilder = null;
     });
   }
 
@@ -247,9 +308,9 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           _buildCropSelectorCard(l10n),
           const SizedBox(height: 14),
           _buildCaptureCard(l10n),
-          if (_imageError != null) ...[
+          if (_imageErrorBuilder != null) ...[
             const SizedBox(height: 14),
-            _buildErrorCard(_imageError!),
+            _buildErrorCard(_imageErrorBuilder!(l10n)),
           ],
           if (_processingImage) ...[
             const SizedBox(height: 16),
@@ -267,6 +328,8 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                 ? _buildSupportedResultCard(l10n, _result!)
                 : _buildUncertaintyFallbackCard(context, l10n, _result!),
           ],
+          const SizedBox(height: 14),
+          _buildHistoryCard(context, l10n),
           const SizedBox(height: 14),
           _buildLimitationNoticeCard(l10n),
         ],
@@ -343,7 +406,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '${l10n.t('model_ready')} (${_classifier.activeModelName ?? "LiteRT"}, 24 classes)',
+              '${l10n.t('model_ready')} (${_classifier.activeModelName ?? "LiteRT"}, 24 ${l10n.t('classes_unit')})',
               style: const TextStyle(
                 color: AppTheme.forestGreen,
                 fontSize: 13,
@@ -518,15 +581,18 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               spacing: 8,
               runSpacing: 6,
               children: [
-                _metricChip('Resolution: ${q.width}x${q.height}'),
-                _metricChip('Sharpness: ${q.blurVariance.toStringAsFixed(0)}'),
-                _metricChip('Brightness: ${q.meanBrightness.toStringAsFixed(0)}'),
-                _metricChip('Leaf area: ${(q.foliageRatio * 100).toStringAsFixed(0)}%'),
+                _metricChip('${l10n.t('metric_resolution')}: ${q.width}x${q.height}'),
+                _metricChip('${l10n.t('metric_sharpness')}: ${q.blurVariance.toStringAsFixed(0)}'),
+                _metricChip('${l10n.t('metric_brightness')}: ${q.meanBrightness.toStringAsFixed(0)}'),
+                _metricChip('${l10n.t('metric_leaf_area')}: ${(q.foliageRatio * 100).toStringAsFixed(0)}%'),
               ],
             ),
             if (!q.isAcceptable) ...[
               const SizedBox(height: 8),
-              ...q.issues.map(
+              ...(q.structuredIssues.isNotEmpty
+                      ? q.structuredIssues.map(l10n.qualityIssueText)
+                      : q.issues)
+                  .map(
                 (issue) => Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Row(
@@ -562,8 +628,6 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
   }
 
   Widget _buildSupportedResultCard(AppLocalizations l10n, DiagnosisResult r) {
-    final scorePct = (r.topWithinCrop.softmaxScore * 100).toStringAsFixed(1);
-    final marginPct = (r.withinCropMargin * 100).toStringAsFixed(1);
     return Card(
       color: AppTheme.softSurface,
       child: Padding(
@@ -589,7 +653,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              r.topWithinCrop.diseaseDisplayName,
+              l10n.diseaseLabel(r.topWithinCrop.rawLabel),
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -598,13 +662,13 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Model score (un-calibrated softmax): $scorePct%  |  Top-2 margin: $marginPct%  |  ${r.inferenceMs} ms',
+              l10n.modelScoreSummary(r),
               style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
             ),
             if (r.secondWithinCrop != null) ...[
               const SizedBox(height: 4),
               Text(
-                'Next candidate in ${l10n.cropName(r.selectedCrop)}: ${r.secondWithinCrop!.diseaseDisplayName} (${(r.secondWithinCrop!.softmaxScore * 100).toStringAsFixed(1)}%)',
+                l10n.nextCandidateSummary(r.selectedCrop, r.secondWithinCrop!),
                 style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
               ),
             ],
@@ -680,7 +744,10 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            ...r.uncertaintyReasons.map(
+            ...(r.structuredReasons.isNotEmpty
+                    ? r.structuredReasons.map(l10n.uncertaintyReasonText)
+                    : r.uncertaintyReasons)
+                .map(
               (reason) => Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text('• $reason', style: const TextStyle(fontSize: 12.5)),
@@ -688,7 +755,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Inference latency: ${r.inferenceMs} ms (within-crop margin: ${(r.withinCropMargin * 100).toStringAsFixed(1)}%)',
+              l10n.latencySummary(r),
               style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 12),
@@ -742,6 +809,117 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
           const SizedBox(width: 8),
           Expanded(child: Text(message, style: const TextStyle(fontSize: 13))),
         ],
+      ),
+    );
+  }
+
+  Widget _buildHistoryCard(BuildContext context, AppLocalizations l10n) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.history, color: AppTheme.forestGreen, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.t('history_header'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (_history.isEmpty)
+              Text(
+                l10n.t('history_empty'),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: AppTheme.textSecondary,
+                ),
+              )
+            else
+              ..._history.take(5).map((rec) {
+                final dateStr =
+                    '${rec.createdAt.year}-${rec.createdAt.month.toString().padLeft(2, '0')}-${rec.createdAt.day.toString().padLeft(2, '0')} '
+                    '${rec.createdAt.hour.toString().padLeft(2, '0')}:${rec.createdAt.minute.toString().padLeft(2, '0')}';
+                final scorePct =
+                    (rec.topSoftmaxScore * 100).toStringAsFixed(1);
+                final statusTag = rec.isReliable
+                    ? l10n.t('history_reliable_tag')
+                    : l10n.t('history_uncertain_tag');
+                final summaryTitle = rec.isReliable
+                    ? '${l10n.cropName(rec.selectedCrop)}: ${l10n.diseaseLabel(rec.topWithinLabel)}'
+                    : '${l10n.cropName(rec.selectedCrop)}: $statusTag';
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.softSurface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppTheme.borderSubtle),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          rec.isReliable
+                              ? Icons.check_circle_outline
+                              : Icons.help_outline,
+                          size: 18,
+                          color: rec.isReliable
+                              ? AppTheme.forestGreen
+                              : AppTheme.warningAmber,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                summaryTitle,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '$dateStr  |  ${l10n.t('history_score_prefix')}: $scorePct%  |  ${rec.inferenceMs} ms',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: l10n.t('cost_delete_btn'),
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: AppTheme.warningAmber,
+                          ),
+                          onPressed: () =>
+                              _confirmAndDeleteHistory(context, l10n, rec),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+          ],
+        ),
       ),
     );
   }

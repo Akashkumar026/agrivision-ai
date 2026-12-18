@@ -1,13 +1,16 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:agrivision_ai/core/constants/app_constants.dart';
+import 'package:agrivision_ai/core/l10n/app_localizations.dart';
 import 'package:agrivision_ai/features/diagnosis/data/disease_classifier.dart';
 import 'package:agrivision_ai/features/diagnosis/data/image_preprocessor.dart';
+import 'package:agrivision_ai/features/diagnosis/data/screening_history_repository.dart';
 import 'package:agrivision_ai/features/diagnosis/domain/crop_type.dart';
 import 'package:agrivision_ai/features/diagnosis/domain/prediction_result.dart';
 
@@ -174,6 +177,109 @@ void main() {
         inferenceMs: 25,
       );
       expect(mismatchResult.isReliable, isFalse);
+      expect(
+        mismatchResult.structuredReasons.any(
+          (r) => r.code == UncertaintyReasonCode.cropMismatch,
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  group('Offline Screening History & Localized Diagnosis Messages', () {
+    test('LocalScreeningHistoryRepository saves, loads, deletes, and handles corrupt JSON', () async {
+      SharedPreferences.setMockInitialValues({
+        LocalScreeningHistoryRepository.storageKey: '{not valid json',
+      });
+      final repo = LocalScreeningHistoryRepository();
+      expect(await repo.loadAll(), isEmpty);
+
+      final rec1 = ScreeningHistoryRecord(
+        id: 'scr_1',
+        createdAt: DateTime(2026, 12, 18, 9, 0),
+        selectedCrop: CropType.tomato,
+        topWithinLabel: 'tomato/early_blight',
+        topSoftmaxScore: 0.91,
+        withinCropMargin: 0.85,
+        isReliable: true,
+        inferenceMs: 28,
+      );
+      final rec2 = ScreeningHistoryRecord(
+        id: 'scr_2',
+        createdAt: DateTime(2026, 12, 18, 9, 5),
+        selectedCrop: CropType.rice,
+        topWithinLabel: 'rice/leaf_blast',
+        topSoftmaxScore: 0.42,
+        withinCropMargin: 0.05,
+        isReliable: false,
+        inferenceMs: 31,
+      );
+
+      await repo.save(rec1);
+      await repo.save(rec2);
+
+      final loaded = await repo.loadAll();
+      expect(loaded.length, 2);
+      expect(loaded.first.id, 'scr_2');
+
+      await repo.deleteById('scr_2');
+      final afterDelete = await repo.loadAll();
+      expect(afterDelete.length, 1);
+      expect(afterDelete.first.id, 'scr_1');
+    });
+
+    test('AppLocalizations translates all 24 classes, image errors, quality issues, and uncertainty reasons in EN/TA/HI/TE', () async {
+      final idxRaw = jsonDecode(
+        await rootBundle.loadString(AppConstants.idxToClassAsset),
+      ) as Map<String, dynamic>;
+
+      for (final loc in AppLocalizations.supportedLocales) {
+        final l10n = AppLocalizations(loc);
+        for (final label in idxRaw.keys) {
+          expect(l10n.diseaseLabel(label), isNotEmpty);
+        }
+        expect(
+          l10n.invalidImageError(InvalidImageException('e', reason: InvalidImageReason.empty)),
+          isNotEmpty,
+        );
+        expect(
+          l10n.invalidImageError(InvalidImageException('c', reason: InvalidImageReason.corrupt)),
+          isNotEmpty,
+        );
+        expect(
+          l10n.invalidImageError(InvalidImageException('s', reason: InvalidImageReason.tooSmall, width: 10, height: 10)),
+          isNotEmpty,
+        );
+        for (final code in QualityIssueCode.values) {
+          expect(l10n.qualityIssueText(QualityIssue(code: code, numericValue: 10.0)), isNotEmpty);
+        }
+        expect(
+          l10n.uncertaintyReasonText(
+            const UncertaintyReason(
+              code: UncertaintyReasonCode.cropMismatch,
+              globalTopLabel: 'rice/leaf_blast',
+              selectedCrop: CropType.tomato,
+            ),
+          ),
+          isNotEmpty,
+        );
+        expect(
+          l10n.uncertaintyReasonText(
+            const UncertaintyReason(
+              code: UncertaintyReasonCode.narrowWithinCropMargin,
+              topWithinLabel: 'tomato/early_blight',
+              secondWithinLabel: 'tomato/late_blight',
+            ),
+          ),
+          isNotEmpty,
+        );
+        expect(
+          l10n.uncertaintyReasonText(
+            const UncertaintyReason(code: UncertaintyReasonCode.lowGlobalSeparation),
+          ),
+          isNotEmpty,
+        );
+      }
     });
   });
 }

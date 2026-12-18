@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../features/diagnosis/data/image_preprocessor.dart';
 import '../../features/diagnosis/domain/crop_type.dart';
+import '../../features/diagnosis/domain/prediction_result.dart';
 
 /// Complete UI localization for English (en), Tamil (ta), Hindi (hi), and Telugu (te).
 class AppLocalizations {
@@ -29,9 +31,110 @@ class AppLocalizations {
   String t(String key) =>
       _strings[langCode]?[key] ?? _strings['en']![key] ?? key;
 
+  String tArgs(String key, Map<String, String> args) {
+    var out = t(key);
+    for (final entry in args.entries) {
+      out = out.replaceAll('{${entry.key}}', entry.value);
+    }
+    return out;
+  }
+
   String cropName(CropType crop) => t('crop_${crop.id}');
 
   String expenseCategoryName(String categoryId) => t('cost_cat_$categoryId');
+
+  String diseaseLabel(String rawLabel) {
+    final normalizedKey =
+        'cls_${rawLabel.trim().toLowerCase().replaceAll('/', '_')}';
+    final localized = _strings[langCode]?[normalizedKey] ??
+        _strings['en']?[normalizedKey];
+    return localized ?? CropType.formatDiseaseName(rawLabel);
+  }
+
+  String invalidImageError(InvalidImageException e) {
+    switch (e.reason) {
+      case InvalidImageReason.empty:
+        return t('err_img_empty');
+      case InvalidImageReason.corrupt:
+        return t('err_img_corrupt');
+      case InvalidImageReason.tooSmall:
+        return tArgs('err_img_too_small', {
+          'w': '${e.width ?? 0}',
+          'h': '${e.height ?? 0}',
+        });
+    }
+  }
+
+  String qualityIssueText(QualityIssue issue) {
+    switch (issue.code) {
+      case QualityIssueCode.blurred:
+        return tArgs('qi_blurred', {
+          'val': (issue.numericValue ?? 0.0).toStringAsFixed(1),
+        });
+      case QualityIssueCode.tooDark:
+        return t('qi_too_dark');
+      case QualityIssueCode.overexposed:
+        return t('qi_overexposed');
+      case QualityIssueCode.lowFoliage:
+        return t('qi_low_foliage');
+    }
+  }
+
+  String uncertaintyReasonText(UncertaintyReason reason) {
+    switch (reason.code) {
+      case UncertaintyReasonCode.qualityIssue:
+        if (reason.qualityIssue != null) {
+          return qualityIssueText(reason.qualityIssue!);
+        }
+        return t('qi_low_foliage');
+      case UncertaintyReasonCode.cropMismatch:
+        final globalLabel = reason.globalTopLabel ?? '';
+        final globalCrop = CropType.fromClassLabel(globalLabel);
+        return tArgs('ur_crop_mismatch', {
+          'globalCrop': globalCrop != null
+              ? cropName(globalCrop)
+              : t('another_crop_label'),
+          'globalDisease': diseaseLabel(globalLabel),
+          'selectedCrop': reason.selectedCrop != null
+              ? cropName(reason.selectedCrop!)
+              : t('another_crop_label'),
+        });
+      case UncertaintyReasonCode.narrowWithinCropMargin:
+        final topLabel = reason.topWithinLabel ?? '';
+        final secondLabel = reason.secondWithinLabel;
+        return tArgs('ur_narrow_margin', {
+          'topDisease': diseaseLabel(topLabel),
+          'secondDisease': secondLabel != null
+              ? diseaseLabel(secondLabel)
+              : t('other_classes_label'),
+        });
+      case UncertaintyReasonCode.lowGlobalSeparation:
+        return t('ur_low_global');
+    }
+  }
+
+  String modelScoreSummary(DiagnosisResult r) {
+    return tArgs('model_score_line', {
+      'score': (r.topWithinCrop.softmaxScore * 100).toStringAsFixed(1),
+      'margin': (r.withinCropMargin * 100).toStringAsFixed(1),
+      'ms': '${r.inferenceMs}',
+    });
+  }
+
+  String nextCandidateSummary(CropType selectedCrop, ClassScore second) {
+    return tArgs('next_candidate_line', {
+      'crop': cropName(selectedCrop),
+      'disease': diseaseLabel(second.rawLabel),
+      'score': (second.softmaxScore * 100).toStringAsFixed(1),
+    });
+  }
+
+  String latencySummary(DiagnosisResult r) {
+    return tArgs('inference_latency_line', {
+      'ms': '${r.inferenceMs}',
+      'margin': (r.withinCropMargin * 100).toStringAsFixed(1),
+    });
+  }
 
   static String languageDisplayName(String code) {
     switch (code) {
@@ -156,6 +259,80 @@ class AppLocalizations {
       'cost_err_plants_required': 'Please enter number of plants.',
       'cost_err_acres_zero': 'Land area must be greater than zero.',
       'cost_err_plants_zero': 'Number of plants must be greater than zero.',
+      'classes_unit': 'classes',
+      'model_still_loading': 'Offline model is still loading.',
+      'cam_perm_permanent':
+          'Camera permission is permanently denied. Enable it in Android App Settings or use Gallery.',
+      'cam_perm_denied':
+          'Camera permission denied. Please grant camera access or choose an image from Gallery.',
+      'analyze_failed': 'Failed to analyze image',
+      'reeval_failed': 'Re-evaluation failed',
+      'err_img_empty': 'Selected image file is empty.',
+      'err_img_corrupt':
+          'Unable to decode image. Please select a valid JPEG or PNG file.',
+      'err_img_too_small':
+          'Image resolution ({w}x{h}) is too small. Please use a clearer close-up photo.',
+      'metric_resolution': 'Resolution',
+      'metric_sharpness': 'Sharpness',
+      'metric_brightness': 'Brightness',
+      'metric_leaf_area': 'Leaf area',
+      'qi_blurred':
+          'Image appears blurred (sharpness score {val}). Hold the camera steady and focus on the leaf.',
+      'qi_too_dark': 'Lighting is too dark. Move to brighter natural light.',
+      'qi_overexposed':
+          'Image is overexposed or washed out. Avoid harsh direct glare.',
+      'qi_low_foliage':
+          'Leaf not clearly visible or camera is too far away. Fill the frame with a single close-up leaf.',
+      'model_score_line':
+          'Model score (un-calibrated softmax): {score}%  |  Top-2 margin: {margin}%  |  {ms} ms',
+      'next_candidate_line': 'Next candidate in {crop}: {disease} ({score}%)',
+      'inference_latency_line':
+          'Inference latency: {ms} ms (within-crop margin: {margin}%)',
+      'ur_crop_mismatch':
+          'Model features align more strongly with {globalCrop} ({globalDisease}) than with {selectedCrop}. This can happen with wide-angle backgrounds or mismatched crop selection.',
+      'ur_narrow_margin':
+          'Ambiguous signal between {topDisease} and {secondDisease} (narrow top-1/top-2 margin).',
+      'ur_low_global': 'Low separation between top two global model outputs.',
+      'other_classes_label': 'other classes',
+      'another_crop_label': 'another crop',
+      'history_header': 'Recent Offline Screenings',
+      'history_empty': 'No offline screening records yet.',
+      'history_reliable_tag': 'Supported Screening',
+      'history_uncertain_tag': 'Uncertain Fallback',
+      'history_score_prefix': 'Score',
+      'delete_confirm_title': 'Delete Saved Record?',
+      'delete_confirm_cost_body':
+          'This offline cost estimate will be permanently removed.',
+      'delete_confirm_history_body':
+          'This offline leaf screening record will be permanently removed.',
+      'cancel_btn': 'Cancel',
+      'kb_description': 'Description',
+      'kb_translation_notice_complete':
+          'Complete crop, disease, remedy, and procedure guidance is available offline in this language; Latin pathogen names are kept for scientific accuracy.',
+      'cls_chilli_cercospora_leaf_spot': 'Cercospora Leaf Spot',
+      'cls_chilli_healthy': 'Healthy',
+      'cls_chilli_mites_and_thrips': 'Mites And Thrips',
+      'cls_chilli_nutritional_deficiency': 'Nutritional Deficiency',
+      'cls_chilli_powdery_mildew': 'Powdery Mildew',
+      'cls_groundnut_early_leaf_spot': 'Early Leaf Spot',
+      'cls_groundnut_healthy': 'Healthy',
+      'cls_groundnut_late_leaf_spot': 'Late Leaf Spot',
+      'cls_groundnut_nutrition_deficiency': 'Nutrition Deficiency',
+      'cls_groundnut_rust': 'Rust',
+      'cls_radish_black_leaf_spot': 'Black Leaf Spot',
+      'cls_radish_downy_mildew': 'Downy Mildew',
+      'cls_radish_flea_beetle': 'Flea Beetle',
+      'cls_radish_healthy': 'Healthy',
+      'cls_radish_mosaic_virus': 'Mosaic Virus',
+      'cls_rice_brown_spot': 'Brown Spot',
+      'cls_rice_healthy': 'Healthy',
+      'cls_rice_leaf_blast': 'Leaf Blast',
+      'cls_rice_neck_blast': 'Neck Blast',
+      'cls_tomato_bacterial_spot': 'Bacterial Spot',
+      'cls_tomato_early_blight': 'Early Blight',
+      'cls_tomato_healthy': 'Healthy',
+      'cls_tomato_late_blight': 'Late Blight',
+      'cls_tomato_septoria_leaf_spot': 'Septoria Leaf Spot',
     },
     'ta': {
       'app_name': 'அக்ரிவிஷன் AI',
@@ -266,6 +443,82 @@ class AppLocalizations {
       'cost_err_plants_required': 'செடிகளின் எண்ணிக்கையை உள்ளிடவும்.',
       'cost_err_acres_zero': 'நில அளவு பூஜ்யத்தை விட அதிகமாக இருக்க வேண்டும்.',
       'cost_err_plants_zero': 'செடிகளின் எண்ணிக்கை பூஜ்யத்தை விட அதிகமாக இருக்க வேண்டும்.',
+      'classes_unit': 'வகைகள்',
+      'model_still_loading': 'ஆஃப்லைன் மாதிரி இன்னும் ஏற்றப்படுகிறது.',
+      'cam_perm_permanent':
+          'கேமரா அனுமதி நிரந்தரமாக மறுக்கப்பட்டுள்ளது. Android அமைப்புகளில் அனுமதிக்கவும் அல்லது கேலரியைப் பயன்படுத்தவும்.',
+      'cam_perm_denied':
+          'கேமரா அனுமதி மறுக்கப்பட்டது. கேமரா அனுமதியை வழங்கவும் அல்லது கேலரியிலிருந்து படத்தைத் தேர்ந்தெடுக்கவும்.',
+      'analyze_failed': 'படத்தை பகுப்பாய்வு செய்ய முடியவில்லை',
+      'reeval_failed': 'மறுமதிப்பீடு தோல்வியடைந்தது',
+      'err_img_empty': 'தேர்ந்தெடுக்கப்பட்ட படக் கோப்பு காலியாக உள்ளது.',
+      'err_img_corrupt':
+          'படத்தைத் திறக்க முடியவில்லை. சரியான JPEG அல்லது PNG கோப்பைத் தேர்ந்தெடுக்கவும்.',
+      'err_img_too_small':
+          'படத்தின் தெளிவுத்திறன் ({w}x{h}) மிகவும் சிறியது. தெளிவான நெருக்கப் படத்தைப் பயன்படுத்தவும்.',
+      'metric_resolution': 'தெளிவுத்திறன்',
+      'metric_sharpness': 'கூர்மை',
+      'metric_brightness': 'ஒளி',
+      'metric_leaf_area': 'இலைப் பகுதி',
+      'qi_blurred':
+          'படம் மங்கலாகத் தெரிகிறது (கூர்மை {val}). கைபேசியை அசைவின்றிப் பிடித்து இலையில் கவனம் செலுத்தவும்.',
+      'qi_too_dark':
+          'வெளிச்சம் மிகவும் குறைவாக உள்ளது. பிரகாசமான இயற்கை வெளிச்சத்திற்குச் செல்லவும்.',
+      'qi_overexposed':
+          'படத்தில் அதிக ஒளி உள்ளது. நேரடி கடுமையான வெயில் ஒளியைத் தவிர்க்கவும்.',
+      'qi_low_foliage':
+          'இலை தெளிவாகத் தெரியவில்லை அல்லது கேமரா தொலைவில் உள்ளது. ஒரே இலையால் சட்டத்தை நிரப்பவும்.',
+      'model_score_line':
+          'மாதிரி மதிப்பெண் (அளவுத்திருத்தமற்ற சராசரி): {score}%  |  முதல்-2 இடைவெளி: {margin}%  |  {ms} ms',
+      'next_candidate_line': '{crop} பயிரில் அடுத்த வாய்ப்பு: {disease} ({score}%)',
+      'inference_latency_line':
+          'கணிப்பு நேரம்: {ms} ms (பயிருக்குள் இடைவெளி: {margin}%)',
+      'ur_crop_mismatch':
+          'மாதிரியின் பண்புகள் {selectedCrop} பயிரை விட {globalCrop} ({globalDisease}) உடன் அதிகம் ஒத்துப்போகின்றன. அகலமான பின்னணி அல்லது தவறான பயிர் தேர்வால் இது ஏற்படலாம்.',
+      'ur_narrow_margin':
+          '{topDisease} மற்றும் {secondDisease} ஆகியவற்றிற்கு இடையே தெளிவற்ற சமிக்ஞை (குறைந்த முதல்-இரண்டாம் இடைவெளி).',
+      'ur_low_global':
+          'மாதிரியின் முதல் இரண்டு பொது வெளியீடுகளுக்கு இடையே குறைந்த வேறுபாடு உள்ளது.',
+      'other_classes_label': 'பிற வகைகள்',
+      'another_crop_label': 'மற்றொரு பயிர்',
+      'history_header': 'சமீபத்திய ஆஃப்லைன் சோதனைகள்',
+      'history_empty': 'ஆஃப்லைன் சோதனைப் பதிவுகள் இல்லை.',
+      'history_reliable_tag': 'ஆதரிக்கப்பட்ட சோதனை',
+      'history_uncertain_tag': 'தெளிவற்ற நிலை',
+      'history_score_prefix': 'மதிப்பெண்',
+      'delete_confirm_title': 'சேமித்த பதிவை நீக்கவா?',
+      'delete_confirm_cost_body':
+          'இந்த ஆஃப்லைன் செலவு மதிப்பீடு நிரந்தரமாக நீக்கப்படும்.',
+      'delete_confirm_history_body':
+          'இந்த ஆஃப்லைன் இலை சோதனைப் பதிவு நிரந்தரமாக நீக்கப்படும்.',
+      'cancel_btn': 'ரத்து செய்',
+      'kb_description': 'விளக்கம்',
+      'kb_translation_notice_complete':
+          'அனைத்து பயிர், நோய், மேலாண்மை மற்றும் செயல்முறை வழிகாட்டுதல்களும் தமிழில் ஆஃப்லைனில் கிடைக்கின்றன; அறிவியல் துல்லியத்திற்காக நோய்க்கிருமி பெயர்கள் ஆங்கிலத்தில் தொடர்கின்றன.',
+      'cls_chilli_cercospora_leaf_spot': 'செர்கோஸ்போரா இலைப் புள்ளி',
+      'cls_chilli_healthy': 'ஆரோக்கியமானது',
+      'cls_chilli_mites_and_thrips': 'சிலந்தி மற்றும் இலைப்பேன்',
+      'cls_chilli_nutritional_deficiency': 'ஊட்டச்சத்து குறைபாடு',
+      'cls_chilli_powdery_mildew': 'சாம்பல் நோய்',
+      'cls_groundnut_early_leaf_spot': 'ஆரம்ப இலைப் புள்ளி',
+      'cls_groundnut_healthy': 'ஆரோக்கியமானது',
+      'cls_groundnut_late_leaf_spot': 'பின்பருவ இலைப் புள்ளி',
+      'cls_groundnut_nutrition_deficiency': 'ஊட்டச்சத்து குறைபாடு',
+      'cls_groundnut_rust': 'துரு நோய்',
+      'cls_radish_black_leaf_spot': 'கரும் இலைப் புள்ளி',
+      'cls_radish_downy_mildew': 'அடிச்சாம்பல் நோய்',
+      'cls_radish_flea_beetle': 'தத்து வண்டு தாக்குதல்',
+      'cls_radish_healthy': 'ஆரோக்கியமானது',
+      'cls_radish_mosaic_virus': 'தேமல் வைரஸ்',
+      'cls_rice_brown_spot': 'பழுப்புப் புள்ளி நோய்',
+      'cls_rice_healthy': 'ஆரோக்கியமானது',
+      'cls_rice_leaf_blast': 'இலைக் குலை நோய்',
+      'cls_rice_neck_blast': 'கழுத்துக் குலை நோய்',
+      'cls_tomato_bacterial_spot': 'பாக்டீரியா புள்ளி',
+      'cls_tomato_early_blight': 'ஆரம்பக் கருகல்',
+      'cls_tomato_healthy': 'ஆரோக்கியமானது',
+      'cls_tomato_late_blight': 'பின்பருவக் கருகல்',
+      'cls_tomato_septoria_leaf_spot': 'செப்டோரியா இலைப் புள்ளி',
     },
     'hi': {
       'app_name': 'एग्रीविजन AI',
@@ -376,6 +629,80 @@ class AppLocalizations {
       'cost_err_plants_required': 'कृपया पौधों की संख्या दर्ज करें।',
       'cost_err_acres_zero': 'भूमि क्षेत्र शून्य से अधिक होना चाहिए।',
       'cost_err_plants_zero': 'पौधों की संख्या शून्य से अधिक होनी चाहिए।',
+      'classes_unit': 'वर्ग',
+      'model_still_loading': 'ऑफ़लाइन मॉडल अभी लोड हो रहा है।',
+      'cam_perm_permanent':
+          'कैमरा अनुमति स्थायी रूप से अस्वीकृत है। Android ऐप सेटिंग्स में सक्षम करें या गैलरी का उपयोग करें।',
+      'cam_perm_denied':
+          'कैमरा अनुमति अस्वीकृत। कृपया कैमरा एक्सेस दें या गैलरी से फोटो चुनें।',
+      'analyze_failed': 'छवि का विश्लेषण करने में विफल',
+      'reeval_failed': 'पुनर्मूल्यांकन विफल रहा',
+      'err_img_empty': 'चयनित छवि फ़ाइल खाली है।',
+      'err_img_corrupt':
+          'छवि डिकोड करने में असमर्थ। कृपया मान्य JPEG या PNG फ़ाइल चुनें।',
+      'err_img_too_small':
+          'छवि का रिज़ॉल्यूशन ({w}x{h}) बहुत छोटा है। कृपया अधिक स्पष्ट नजदीकी फोटो उपयोग करें।',
+      'metric_resolution': 'रिज़ॉल्यूशन',
+      'metric_sharpness': 'तीक्ष्णता',
+      'metric_brightness': 'चमक',
+      'metric_leaf_area': 'पत्ती क्षेत्र',
+      'qi_blurred':
+          'छवि धुंधली दिख रही है (तीक्ष्णता स्कोर {val})। कैमरा स्थिर रखें और पत्ती पर फोकस करें।',
+      'qi_too_dark': 'रोशनी बहुत कम है। अधिक तेज प्राकृतिक रोशनी में जाएं।',
+      'qi_overexposed':
+          'छवि अधिक रोशनी से धुंधली है। सीधी तेज धूप की चमक से बचें।',
+      'qi_low_foliage':
+          'पत्ती स्पष्ट रूप से दिखाई नहीं दे रही या कैमरा बहुत दूर है। एक नजदीकी पत्ती से फ्रेम भरें।',
+      'model_score_line':
+          'मॉडल स्कोर (गैर-अंशांकित सॉफ्टमैक्स): {score}%  |  शीर्ष-2 अंतर: {margin}%  |  {ms} ms',
+      'next_candidate_line': '{crop} में अगला संभावित वर्ग: {disease} ({score}%)',
+      'inference_latency_line':
+          'अनुमान समय: {ms} ms (फसल-आंतरिक अंतर: {margin}%)',
+      'ur_crop_mismatch':
+          'मॉडल के लक्षण {selectedCrop} की तुलना में {globalCrop} ({globalDisease}) से अधिक मेल खाते हैं। यह चौड़ी पृष्ठभूमि या गलत फसल चयन के कारण हो सकता है।',
+      'ur_narrow_margin':
+          '{topDisease} और {secondDisease} के बीच अस्पष्ट संकेत (बहुत कम शीर्ष-1/शीर्ष-2 अंतर)।',
+      'ur_low_global': 'शीर्ष दो वैश्विक मॉडल आउटपुट के बीच बहुत कम अंतर है।',
+      'other_classes_label': 'अन्य वर्ग',
+      'another_crop_label': 'अन्य फसल',
+      'history_header': 'हाल की ऑफ़लाइन जांच',
+      'history_empty': 'अभी कोई ऑफ़लाइन जांच रिकॉर्ड नहीं है।',
+      'history_reliable_tag': 'समर्थित जांच',
+      'history_uncertain_tag': 'अनिश्चित स्थिति',
+      'history_score_prefix': 'स्कोर',
+      'delete_confirm_title': 'सहेजा गया रिकॉर्ड हटाएं?',
+      'delete_confirm_cost_body':
+          'यह ऑफ़लाइन लागत अनुमान स्थायी रूप से हटा दिया जाएगा।',
+      'delete_confirm_history_body':
+          'यह ऑफ़लाइन पत्ती जांच रिकॉर्ड स्थायी रूप से हटा दिया जाएगा।',
+      'cancel_btn': 'रद्द करें',
+      'kb_description': 'विवरण',
+      'kb_translation_notice_complete':
+          'सभी फसल, रोग, उपाय और प्रक्रिया मार्गदर्शन हिंदी में ऑफ़लाइन उपलब्ध हैं; वैज्ञानिक सटीकता के लिए रोगजनक के लैटिन नाम अंग्रेजी में रखे गए हैं।',
+      'cls_chilli_cercospora_leaf_spot': 'सर्कोस्पोरा पर्ण धब्बा',
+      'cls_chilli_healthy': 'स्वस्थ',
+      'cls_chilli_mites_and_thrips': 'माइट्स और थ्रिप्स',
+      'cls_chilli_nutritional_deficiency': 'पोषक तत्व की कमी',
+      'cls_chilli_powdery_mildew': 'चूर्णिल आसिता (पाउडरी मिल्ड्यू)',
+      'cls_groundnut_early_leaf_spot': 'अगेती पर्ण धब्बा',
+      'cls_groundnut_healthy': 'स्वस्थ',
+      'cls_groundnut_late_leaf_spot': 'पछेती पर्ण धब्बा',
+      'cls_groundnut_nutrition_deficiency': 'पोषक तत्व की कमी',
+      'cls_groundnut_rust': 'रतुआ (रस्ट)',
+      'cls_radish_black_leaf_spot': 'काला पर्ण धब्बा',
+      'cls_radish_downy_mildew': 'मृदुरोमिल आसिता (डाउनी मिल्ड्यू)',
+      'cls_radish_flea_beetle': 'फ्ली बीटल कीट',
+      'cls_radish_healthy': 'स्वस्थ',
+      'cls_radish_mosaic_virus': 'मोज़ेक वायरस',
+      'cls_rice_brown_spot': 'भूरा धब्बा रोग',
+      'cls_rice_healthy': 'स्वस्थ',
+      'cls_rice_leaf_blast': 'पर्ण झुलसा (ब्लास्ट)',
+      'cls_rice_neck_blast': 'ग्रीवा झुलसा (नेक ब्लास्ट)',
+      'cls_tomato_bacterial_spot': 'जीवाणु धब्बा',
+      'cls_tomato_early_blight': 'अगेती झुलसा',
+      'cls_tomato_healthy': 'स्वस्थ',
+      'cls_tomato_late_blight': 'पछेती झुलसा',
+      'cls_tomato_septoria_leaf_spot': 'सेप्टोरिया पर्ण धब्बा',
     },
     'te': {
       'app_name': 'అగ్రివిజన్ AI',
@@ -486,6 +813,82 @@ class AppLocalizations {
       'cost_err_plants_required': 'దయచేసి మొక్కల సంఖ్యను నమోదు చేయండి.',
       'cost_err_acres_zero': 'భూమి విస్తీర్ణం సున్నా కంటే ఎక్కువగా ఉండాలి.',
       'cost_err_plants_zero': 'మొక్కల సంఖ్య సున్నా కంటే ఎక్కువగా ఉండాలి.',
+      'classes_unit': 'తరగతులు',
+      'model_still_loading': 'ఆఫ్‌లైన్ మోడல் ఇంకా లోడ్ అవుతోంది.',
+      'cam_perm_permanent':
+          'కెమెరా అనుమతి శాశ్వతంగా నిరాకరించబడింది. Android సెట్టింగ్‌లలో ప్రారంభించండి లేదా గ్యాలరీని ఉపయోగించండి.',
+      'cam_perm_denied':
+          'కెమెரா అనుమతి నిరాకరించబడింది. దయచేసి కెమెరా అనుమతి ఇవ్వండి లేదా గ్యాలరీ నుండి ఫోటోను ఎంచుకోండి.',
+      'analyze_failed': 'చిత్రాన్ని విశ్లేషించడంలో విఫలమైంది',
+      'reeval_failed': 'పునఃపరిశీలన విఫలమైంది',
+      'err_img_empty': 'ఎంచుకున్న చిత్రం ఫైల్ ఖాళీగా ఉంది.',
+      'err_img_corrupt':
+          'చిత్రాన్ని డీకోడ్ చేయలేకపోయాము. దయచేసి సరైన JPEG లేదా PNG ఫైల్‌ను ఎంచుకోండి.',
+      'err_img_too_small':
+          'చిత్రం రిజల్యూషన్ ({w}x{h}) చాలా తక్కువగా ఉంది. దయచేసి స్పష్టమైన దగ్గరి ఫోటోను ఉపయోగించండి.',
+      'metric_resolution': 'రిజల్యూషన్',
+      'metric_sharpness': 'స్పష్టత',
+      'metric_brightness': 'ప్రకాశం',
+      'metric_leaf_area': 'ఆకు ప్రాంతం',
+      'qi_blurred':
+          'చిత్రం మసకగా కనిపిస్తోంది (స్పష్టత స్కోర్ {val}). కెమెరాను కదలకుండా పట్టుకుని ఆకుపై ఫోకస్ చేయండి.',
+      'qi_too_dark':
+          'వెలుతురు చాలా తక్కువగా ఉంది. ప్రకాశవంతమైన సహజ వెలుతురులోకి వెళ్లండి.',
+      'qi_overexposed':
+          'చిత్రం ఎక్కువ వెలుతురుతో ఉంది. నేరుగా పడే తీవ్రమైన ఎండను నివారించండి.',
+      'qi_low_foliage':
+          'ఆకు స్పష్టంగా కనిపించడం లేదు లేదా కెమెరా చాలా దూరంలో ఉంది. ఒక దగ్గరి ఆకుతో ఫ్రేమ్‌ను నింపండి.',
+      'model_score_line':
+          'మోడల్ స్కోర్ (అన్‌కాలిబ్రేటెడ్ సాఫ్ట్‌మ్యాక్స్): {score}%  |  టాప్-2 తేడా: {margin}%  |  {ms} ms',
+      'next_candidate_line': '{crop} లో తదుపరి అవకాశం: {disease} ({score}%)',
+      'inference_latency_line':
+          'నిర్ధారణ సమయం: {ms} ms (పంటలో తేడా: {margin}%)',
+      'ur_crop_mismatch':
+          'మోడల్ లక్షణాలు {selectedCrop} కంటే {globalCrop} ({globalDisease}) తో ఎక్కువగా సరిపోలుతున్నాయి. వెడల్పాటి నేపథ్యం లేదా సరిపోలని పంట ఎంపిక వల్ల ఇది జరగవచ్చు.',
+      'ur_narrow_margin':
+          '{topDisease} మరియు {secondDisease} మధ్య అస్పష్టమైన సంకేతం (తక్కువ టాప్-1/టాప్-2 తేడా).',
+      'ur_low_global':
+          'టాప్ రెండు గ్లోబల్ మోడల్ అవుట్‌పుట్‌ల మధ్య తక్కువ తేడా ఉంది.',
+      'other_classes_label': 'ఇతర తరగతులు',
+      'another_crop_label': 'మరో పంట',
+      'history_header': 'ఇటీవలి ఆఫ్‌లైన్ పరీక్షలు',
+      'history_empty': 'ఇంకా ఆఫ్‌లైన్ పరీక్ష రికార్డులు లేవు.',
+      'history_reliable_tag': 'మద్దతు ఉన్న పరీక్ష',
+      'history_uncertain_tag': 'అనిశ్చిత స్థితి',
+      'history_score_prefix': 'స్కోర్',
+      'delete_confirm_title': 'సేవ్ చేసిన రికార్డును తొలగించాలా?',
+      'delete_confirm_cost_body':
+          'ఈ ఆఫ్‌లైన్ ఖర్చు అంచనా శాశ్వతంగా తొలగించబడుతుంది.',
+      'delete_confirm_history_body':
+          'ఈ ఆఫ్‌లైన్ ఆకు పరీక్ష రికార్డు శాశ్వతంగా తొలగించబడుతుంది.',
+      'cancel_btn': 'రద్దు చేయండి',
+      'kb_description': 'వివరణ',
+      'kb_translation_notice_complete':
+          'అన్ని పంటలు, తెగుళ్లు, నివారణలు మరియు విధానాల సమాచారం తెలుగులో ఆఫ్‌లైన్‌లో అందుబాటులో ఉంది; శాస్త్రీయ ఖచ్చితత్వం కోసం వ్యాధికారక లాటిన్ పేర్లు ఆంగ్లంలో ఉంచబడ్డాయి.',
+      'cls_chilli_cercospora_leaf_spot': 'సెర్కోస్పోరా ఆకు మచ్చ',
+      'cls_chilli_healthy': 'ఆరోగ్యకరమైనది',
+      'cls_chilli_mites_and_thrips': 'నల్లి మరియు తామరపురుగులు',
+      'cls_chilli_nutritional_deficiency': 'పోషక లోపం',
+      'cls_chilli_powdery_mildew': 'బూడిద తెగులు',
+      'cls_groundnut_early_leaf_spot': 'ముందస్తు ఆకు మచ్చ',
+      'cls_groundnut_healthy': 'ఆరోగ్యకరమైనది',
+      'cls_groundnut_late_leaf_spot': 'ఆలస్య ఆకు మచ్చ',
+      'cls_groundnut_nutrition_deficiency': 'పోషక లోపం',
+      'cls_groundnut_rust': 'తుప్పు తెగులు',
+      'cls_radish_black_leaf_spot': 'నల్ల ఆకు మచ్చ',
+      'cls_radish_downy_mildew': 'మజ్జిగ తెగులు (డౌనీ మిల్డ్యూ)',
+      'cls_radish_flea_beetle': 'ఫ్లీ బీటిల్ పురుగు',
+      'cls_radish_healthy': 'ఆరోగ్యకరమైనది',
+      'cls_radish_mosaic_virus': 'మొజాయిక్ వైరస్',
+      'cls_rice_brown_spot': 'గోధుమ మచ్చ తెగులు',
+      'cls_rice_healthy': 'ఆరోగ్యకరమైనది',
+      'cls_rice_leaf_blast': 'ఆకు అగ్గి తెగులు (బ్లాస్ట్)',
+      'cls_rice_neck_blast': 'మెడ విరుపు తెగులు',
+      'cls_tomato_bacterial_spot': 'బాక్టీరియా మచ్చ',
+      'cls_tomato_early_blight': 'ముందస్తు మాడు తెగులు',
+      'cls_tomato_healthy': 'ఆరోగ్యకరమైనది',
+      'cls_tomato_late_blight': 'ఆలస్య మాడు తెగులు',
+      'cls_tomato_septoria_leaf_spot': 'సెప్టోరియా ఆకు మచ్చ',
     },
   };
 }

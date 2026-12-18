@@ -1,10 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:agrivision_ai/core/constants/app_constants.dart';
+import 'package:agrivision_ai/core/l10n/app_localizations.dart';
 import 'package:agrivision_ai/core/theme/app_theme.dart';
 import 'package:agrivision_ai/features/diagnosis/data/disease_classifier.dart';
 import 'package:agrivision_ai/features/diagnosis/data/image_preprocessor.dart';
@@ -203,5 +206,67 @@ void main() {
 
     expect(find.text('Offline Model Unavailable'), findsOneWidget);
     expect(find.text('Retry Load'), findsOneWidget);
+  });
+
+  testWidgets('Records screening history offline, localizes screening results, and confirms history delete', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final classifier = _FakeClassifier(
+      logitsBuilder: (_) {
+        final logits = List<double>.filled(24, -4.0);
+        logits[20] = 5.5;
+        return logits;
+      },
+    );
+    final leafBytes = _sampleLeafBytes();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ta'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: DiagnosisScreen(
+            classifier: classifier,
+            imageBytesPicker: (_) async => leafBytes,
+            cameraPermissionRequester: () async => true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('கேலரி'));
+    await tester.tap(find.text('கேலரி'));
+    await tester.pumpAndSettle();
+
+    // Verify Tamil screening result & history entry
+    expect(find.text('ஆரம்பக் கருகல்'), findsOneWidget);
+    expect(find.text('சமீபத்திய ஆஃப்லைன் சோதனைகள்'), findsOneWidget);
+    expect(find.text('தக்காளி: ஆரம்பக் கருகல்'), findsOneWidget);
+
+    // Cancel preserves record; Delete removes it
+    await tester.ensureVisible(find.byIcon(Icons.delete_outline));
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    expect(find.text('சேமித்த பதிவை நீக்கவா?'), findsOneWidget);
+
+    await tester.tap(find.text('ரத்து செய்'));
+    await tester.pumpAndSettle();
+    expect(find.text('தக்காளி: ஆரம்பக் கருகல்'), findsOneWidget);
+
+    await tester.ensureVisible(find.byIcon(Icons.delete_outline));
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('நீக்கு'));
+    await tester.pumpAndSettle();
+    expect(find.text('ஆஃப்லைன் சோதனைப் பதிவுகள் இல்லை.'), findsOneWidget);
   });
 }

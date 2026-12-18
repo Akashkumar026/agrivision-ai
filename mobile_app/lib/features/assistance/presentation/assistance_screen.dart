@@ -156,7 +156,7 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          ...data.procedures.map(_buildProcedureCard),
+          ...data.procedures.map((p) => _buildProcedureCard(l10n, data, p)),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => _showExpertDialog(context, l10n),
@@ -221,12 +221,12 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppTheme.mutedGoldBg,
+        color: AppTheme.paleGreen,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.mutedGold.withValues(alpha: 0.7)),
+        border: Border.all(color: AppTheme.borderSubtle),
       ),
       child: Text(
-        l10n.t('kb_translation_notice_partial'),
+        l10n.t('kb_translation_notice_complete'),
         style: const TextStyle(fontSize: 12, color: AppTheme.textPrimary),
       ),
     );
@@ -266,6 +266,8 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
   ) {
     final overview = data.localizedOverview(guide.crop, l10n.langCode);
     final localizedTip = data.localizedTip(guide.crop, l10n.langCode);
+    final localizedPrevention =
+        data.localizedCropPrevention(guide.crop, l10n.langCode);
 
     return Card(
       child: Padding(
@@ -308,7 +310,7 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
             ),
             const SizedBox(height: 4),
-            ...guide.generalPrevention.map(
+            ...localizedPrevention.map(
               (p) => Padding(
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text('• $p', style: const TextStyle(fontSize: 12.5)),
@@ -356,7 +358,7 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      disease.diseaseName,
+                      data.localizedDiseaseName(disease, l10n.langCode),
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 14.5,
@@ -389,6 +391,16 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
               if (isExpanded) ...[
                 const Divider(height: 18),
                 Text(
+                  l10n.t('kb_description'),
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  data.localizedDiseaseDescription(disease, l10n.langCode),
+                  style: const TextStyle(fontSize: 12.5),
+                ),
+                const SizedBox(height: 8),
+                Text(
                   '${l10n.t('kb_cause')}: ${disease.pathogenOrCause}',
                   style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
                 ),
@@ -398,18 +410,21 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                 ),
                 const SizedBox(height: 3),
-                Text(disease.symptoms, style: const TextStyle(fontSize: 12.5)),
+                Text(
+                  data.localizedDiseaseSymptoms(disease, l10n.langCode),
+                  style: const TextStyle(fontSize: 12.5),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   l10n.t('kb_prevention'),
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                 ),
                 const SizedBox(height: 3),
-                ...disease.prevention.map(
+                ...data.localizedDiseasePrevention(disease, l10n.langCode).map(
                   (p) => Text('• $p', style: const TextStyle(fontSize: 12.5)),
                 ),
                 const SizedBox(height: 10),
-                ...remedies.map((rem) => _buildRemedyTile(l10n, rem)),
+                ...remedies.map((rem) => _buildRemedyTile(l10n, data, rem)),
                 if (sources.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
@@ -453,13 +468,19 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
     );
   }
 
-  Widget _buildRemedyTile(AppLocalizations l10n, RemedyEntry rem) {
+  Widget _buildRemedyTile(
+    AppLocalizations l10n,
+    KnowledgeBaseData data,
+    RemedyEntry rem,
+  ) {
     final isChemical = rem.category == RemedyCategory.chemical;
     final header = switch (rem.category) {
       RemedyCategory.natural => l10n.t('kb_natural_mgmt'),
       RemedyCategory.biological => l10n.t('kb_biological_mgmt'),
       RemedyCategory.chemical => l10n.t('kb_chemical_mgmt'),
     };
+    final remTitle = data.localizedRemedyTitle(rem, l10n.langCode);
+    final remGuidance = data.localizedRemedyGuidance(rem, l10n.langCode);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(10),
@@ -474,7 +495,7 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$header — ${rem.title}',
+            '$header — $remTitle',
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 12.5,
@@ -482,13 +503,19 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(rem.safeGuidance, style: const TextStyle(fontSize: 12.5)),
+          Text(remGuidance, style: const TextStyle(fontSize: 12.5)),
         ],
       ),
     );
   }
 
-  Widget _buildProcedureCard(ProcedureGuide proc) {
+  Widget _buildProcedureCard(
+    AppLocalizations l10n,
+    KnowledgeBaseData data,
+    ProcedureGuide proc,
+  ) {
+    final procTitle = data.localizedProcedureTitle(proc, l10n.langCode);
+    final procSteps = data.localizedProcedureSteps(proc, l10n.langCode);
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
@@ -497,11 +524,11 @@ class _FarmerAssistanceScreenState extends State<FarmerAssistanceScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              proc.title,
+              procTitle,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
             ),
             const SizedBox(height: 6),
-            ...proc.steps.map(
+            ...procSteps.map(
               (s) => Padding(
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text('• $s', style: const TextStyle(fontSize: 12)),

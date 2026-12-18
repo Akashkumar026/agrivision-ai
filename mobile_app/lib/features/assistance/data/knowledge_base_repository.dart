@@ -102,6 +102,19 @@ class OfflineAssetKnowledgeBaseRepository implements KnowledgeBaseRepository {
         );
       }
 
+      final diseaseTranslations = _parseTranslationSection(
+        transJson['diseases'],
+        DiseaseTranslation.fromJson,
+      );
+      final remedyTranslations = _parseTranslationSection(
+        transJson['remedies'],
+        RemedyTranslation.fromJson,
+      );
+      final procedureTranslations = _parseTranslationSection(
+        transJson['procedures'],
+        ProcedureTranslation.fromJson,
+      );
+
       final data = KnowledgeBaseData(
         crops: crops,
         diseases: diseases,
@@ -109,6 +122,9 @@ class OfflineAssetKnowledgeBaseRepository implements KnowledgeBaseRepository {
         procedures: procedures,
         sourcesById: sourcesById,
         cropTranslations: cropTranslations,
+        diseaseTranslations: diseaseTranslations,
+        remedyTranslations: remedyTranslations,
+        procedureTranslations: procedureTranslations,
       );
       _cache = data;
       return data;
@@ -119,6 +135,25 @@ class OfflineAssetKnowledgeBaseRepository implements KnowledgeBaseRepository {
         'Failed to load offline knowledge base: $e',
       );
     }
+  }
+
+  Map<String, Map<String, T>> _parseTranslationSection<T>(
+    dynamic rawSection,
+    T Function(Map<String, dynamic>) builder,
+  ) {
+    final result = <String, Map<String, T>>{};
+    final sectionMap = (rawSection as Map<String, dynamic>?) ?? const {};
+    for (final entry in sectionMap.entries) {
+      final langMap = <String, T>{};
+      final rawLangs = entry.value as Map<String, dynamic>;
+      for (final langEntry in rawLangs.entries) {
+        langMap[langEntry.key] = builder(
+          langEntry.value as Map<String, dynamic>,
+        );
+      }
+      result[entry.key] = langMap;
+    }
+    return result;
   }
 
   Future<Map<String, dynamic>> _loadJsonMap(String assetPath) async {

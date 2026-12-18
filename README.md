@@ -18,8 +18,10 @@ AgriVision AI is an offline-first Android application built to assist farmers ac
 3. **Smart Cost Estimator (`Cost Estimator`)**:
    - Offline **Per-Acre** (`9` categories, multi-acre scaling) and **Per-Plant** (`6` categories) calculators in Indian Rupees (`₹`) with 2 decimal places.
    - Local `SharedPreferences` persistence to save, view, compare two estimates, and delete records using **user-entered local rates** (never invented market prices).
-4. **Multilingual Interface**:
-   - Runtime switching across **English (`en`)**, **Tamil (`தமிழ்`)**, **Hindi (`हिन्दी`)**, and **Telugu (`తెలుగు`)**.
+4. **Complete Persistent Multilingual Interface**:
+   - Runtime switching and persistent offline storage (`SharedPreferences`) across **English (`en`)**, **Tamil (`தமிழ்`)**, **Hindi (`हिन्दी`)**, and **Telugu (`తెలుగు`)**, covering all UI controls, screening errors/quality metrics/24 disease names, Knowledge Base crop/disease/remedy/procedure content, and Cost Estimator workflows.
+5. **Local Offline Screening History**:
+   - Stores recent offline screening summaries (`SharedPreferences`, max 25 records) without automatically attaching disease-specific remedies, with confirmation-protected deletion.
 
 ### Design Direction
 - Bright, minimal Material 3 interface built on **pure white** (`#FFFFFF`), **forest green** (`#1B5E20`), **pale green** (`#E8F5E9`), and **muted gold** (`#C5A059`) accents.
@@ -61,16 +63,16 @@ agrivision-ai/
 
 ---
 
-## 4. Download & Install Android APK (`v1.0.0`)
+## 4. Download & Install Android APK (`v2.0.0`)
 
-1. Download **`AgriVision-AI-v1.0.0.apk`** from the GitHub Release page:
-   - **GitHub Release**: https://github.com/Akashkumar026/agrivision-ai/releases/tag/v1.0.0
-   - **Direct Asset**: `AgriVision-AI-v1.0.0.apk` (`85,075,259` bytes / `81.13 MB`)
-   - **SHA-256**: `5AE03E59C125DF5D59FE53BB981F158D7A0AD18EA309FF0554384E2C4B39A9F4`
+1. Download **`AgriVision-AI-v2.0.0.apk`** from the GitHub Release page:
+   - **GitHub Release**: https://github.com/Akashkumar026/agrivision-ai/releases/tag/v2.0.0
+   - **Direct Asset**: `AgriVision-AI-v2.0.0.apk` (`85,207,003` bytes / `81.3 MB`)
+   - **SHA-256**: `661A068076D005E73D2EE49B38F81C2558FB9E799A2B1A63BCF52FCD40AF64C0`
 2. Note: The release APK is currently signed with debug keys for testing/distribution (release keystore signing is not configured in `build.gradle.kts`).
 3. On Android, open the downloaded APK and allow installation from your browser/file manager when prompted, or install via ADB:
    ```powershell
-   adb install -r AgriVision-AI-v1.0.0.apk
+   adb install -r AgriVision-AI-v2.0.0.apk
    ```
 
 ---
@@ -96,12 +98,12 @@ cd agrivision-ai/ai_engine
 
 ---
 
-## 6. Testing Results Summary
+## 6. Testing Results Summary (`v2.0.0+2`)
 
 - **`flutter analyze`**: `No issues found!`
-- **`flutter test`**: **`24 / 24` passed** (end-to-end 3-tab user journey, `320×568` small-screen overflow check across EN/TA/HI/TE, isolate preprocessing, offline KB & chemical safety, cost calculation & storage, uncertainty fallback)
+- **`flutter test`**: **`28 / 28` passed** (end-to-end 3-tab user journey, `320×568` small-screen & `412×915` normal-screen overflow check across EN/TA/HI/TE, locale & screening history persistence, delete confirmations, isolate preprocessing, full 4-language offline KB & chemical safety, cost calculation & storage, uncertainty fallback)
 - **Model Parity (TFLite FP16 vs PyTorch on `n = 2,797` test images)**: `99.96%` agreement, `94.53%` test accuracy, `0.9178` macro F1.
-- **Physical Android Handset Testing**: Pending (no physical phone connected via ADB during Step 7 verification).
+- **Physical Android Handset Testing**: Pending (no physical phone connected via ADB during verification).
 
 ---
 
@@ -109,5 +111,5 @@ cd agrivision-ai/ai_engine
 
 - **Severe Field Domain Gap (`0.00%` Field Accuracy)**: On `49` supported wide-angle field images from `DigiGreen/Crop_Disease_Images`, the trained model achieved **`0.00%` accuracy** due to close-up/laboratory vs. wide-field domain shift. **The classifier is NOT field-ready** and must only be treated as an experimental close-up screening aid.
 - **Uncalibrated Softmax**: Raw softmax scores can be high on out-of-distribution inputs and are not calibrated probabilities.
-- **Partial Translations**: UI, crop summaries, tips, and cost estimator are translated into EN, TA, HI, and TE; detailed per-disease technical paragraphs remain in English pending agronomic translation review.
+- **Full Translation Review**: All UI controls, error/quality/uncertainty messages, 24 class labels, and Knowledge Base crop/disease/remedy/procedure content are translated offline into EN, TA, HI, and TE (retaining scientific Latin pathogen names); formal agronomic proofreading by regional agricultural universities is recommended.
 - **Chemical Label Verification**: No CIB&RC product-label database is bundled; all chemical entries enforce expert or approved-label verification.

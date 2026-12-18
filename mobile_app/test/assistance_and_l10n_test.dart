@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:agrivision_ai/app.dart';
 import 'package:agrivision_ai/core/l10n/app_localizations.dart';
@@ -74,6 +75,7 @@ void main() {
           expect(data.cropTranslations[crop]?[lang], isNotNull);
           expect(data.localizedOverview(crop, lang), isNotEmpty);
           expect(data.localizedTip(crop, lang), isNotEmpty);
+          expect(data.localizedCropPrevention(crop, lang), isNotEmpty);
         }
       }
 
@@ -85,11 +87,36 @@ void main() {
         expect(d.prevention, isNotEmpty);
         expect(d.sourceIds, isNotEmpty);
         expect(data.remediesForDisease(d), isNotEmpty);
+        for (final lang in ['ta', 'hi', 'te']) {
+          expect(data.localizedDiseaseName(d, lang), isNot(d.diseaseName));
+          expect(data.localizedDiseaseDescription(d, lang), isNot(d.description));
+          expect(data.localizedDiseaseSymptoms(d, lang), isNot(d.symptoms));
+          expect(data.localizedDiseasePrevention(d, lang), isNotEmpty);
+        }
         for (final r in data.remediesForDisease(d)) {
           if (r.category == RemedyCategory.chemical) {
             expect(r.verificationStatus, 'requires_label_verification');
             expect(r.safeGuidance, RemedyEntry.unverifiedChemicalFallback);
+            for (final lang in ['en', 'ta', 'hi', 'te']) {
+              expect(data.localizedRemedyGuidance(r, lang), isNotEmpty);
+              expect(
+                data.localizedRemedyGuidance(r, lang),
+                isNot(contains('Unverified dosage')),
+              );
+            }
+          } else {
+            for (final lang in ['ta', 'hi', 'te']) {
+              expect(data.localizedRemedyTitle(r, lang), isNot(r.title));
+              expect(data.localizedRemedyGuidance(r, lang), isNot(r.guidance));
+            }
           }
+        }
+      }
+
+      for (final p in data.procedures) {
+        for (final lang in ['ta', 'hi', 'te']) {
+          expect(data.localizedProcedureTitle(p, lang), isNot(p.title));
+          expect(data.localizedProcedureSteps(p, lang), hasLength(p.steps.length));
         }
       }
     });
@@ -153,11 +180,13 @@ void main() {
       expect(find.text('Offline Farmer Assistance & Crop Guide'), findsOneWidget);
       expect(find.text('Rice Leaf Blast'), findsOneWidget);
 
-      // Expand Rice Leaf Blast to inspect Natural, Biological, and Chemical safety notice
+      // Expand Rice Leaf Blast to inspect Description, Natural, Biological, and Chemical safety notice
       await tester.ensureVisible(find.text('Rice Leaf Blast'));
       await tester.tap(find.text('Rice Leaf Blast'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Description'), findsOneWidget);
+      expect(find.textContaining('Major fungal foliar disease'), findsOneWidget);
       expect(find.textContaining('Natural & Cultural Management'), findsOneWidget);
       expect(find.textContaining('Biological Management'), findsOneWidget);
       expect(find.text(RemedyEntry.unverifiedChemicalFallback), findsOneWidget);
@@ -166,6 +195,7 @@ void main() {
     testWidgets('switches app languages dynamically between EN, TA, HI, TE', (
       WidgetTester tester,
     ) async {
+      SharedPreferences.setMockInitialValues({});
       final realData = await tester.runAsync(
         () => OfflineAssetKnowledgeBaseRepository().load(),
       );
@@ -181,13 +211,22 @@ void main() {
       expect(find.text('Leaf Screening'), findsOneWidget);
       expect(find.text('Farmer Guide'), findsOneWidget);
 
-      // Switch to Tamil
+      // Switch to Tamil and inspect localized crop/disease KB content
       await tester.tap(find.byIcon(Icons.translate));
       await tester.pumpAndSettle();
       await tester.tap(find.text('தமிழ்'));
       await tester.pumpAndSettle();
       expect(find.text('அக்ரிவிஷன் AI'), findsOneWidget);
       expect(find.text('உழவர் வழிகாட்டி'), findsOneWidget);
+
+      await tester.tap(find.text('உழவர் வழிகாட்டி'));
+      await tester.pumpAndSettle();
+      expect(find.text('தக்காளி ஆரம்பக் கருகல்'), findsOneWidget);
+      await tester.ensureVisible(find.text('தக்காளி ஆரம்பக் கருகல்'));
+      await tester.tap(find.text('தக்காளி ஆரம்பக் கருகல்'));
+      await tester.pumpAndSettle();
+      expect(find.text('விளக்கம்'), findsOneWidget);
+      expect(find.textContaining('வேளாண் நிபுணர்'), findsWidgets);
 
       // Switch to Hindi
       await tester.tap(find.byIcon(Icons.translate));
@@ -196,8 +235,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('एग्रीविजन AI'), findsOneWidget);
       expect(find.text('किसान सहायता'), findsOneWidget);
+      expect(find.text('टमाटर अगेती झुलसा'), findsOneWidget);
 
-      // Switch to Telugu and open Farmer Guide tab to verify translation notice
+      // Switch to Telugu and inspect Farmer Guide tab for complete Telugu translation
       await tester.tap(find.byIcon(Icons.translate));
       await tester.pumpAndSettle();
       await tester.tap(find.text('తెలుగు'));
@@ -206,7 +246,8 @@ void main() {
 
       await tester.tap(find.text('రైతు సహాయం'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('అనువాద గమనిక'), findsOneWidget);
+      expect(find.text('టమోటా ముందస్తు ఆకు మాడు'), findsOneWidget);
+      expect(find.textContaining('తెలుగులో ఆఫ్‌లైన్‌లో'), findsOneWidget);
     });
   });
 }
