@@ -23,6 +23,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .venv/
+.venv_export/
 venv/
 env/
 ENV/
@@ -41,6 +42,7 @@ ai_engine/exported_models/**
 *.pth
 *.onnx
 *.tflite
+!mobile_app/assets/models/*.tflite
 *.h5
 *.hdf5
 *.ckpt

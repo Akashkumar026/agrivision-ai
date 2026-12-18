@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
-import 'features/home/presentation/home_screen.dart';
+import 'features/diagnosis/presentation/diagnosis_screen.dart';
 
 /// Root widget for the AgriVision AI mobile application.
 class AgriVisionApp extends StatelessWidget {
@@ -14,7 +14,7 @@ class AgriVisionApp extends StatelessWidget {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const HomeScreen(),
+      home: const DiagnosisScreen(),
     );
   }
 }

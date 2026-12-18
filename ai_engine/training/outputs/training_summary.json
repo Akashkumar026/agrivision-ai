@@ -1,0 +1,18 @@
+{
+  "best_epoch": 6,
+  "best_val_macro_f1": 0.90318,
+  "total_epochs_run": 6,
+  "total_training_seconds": 1139.23,
+  "hardware": {
+    "python": "3.12.10",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "scikit_learn": "1.10.0",
+    "matplotlib": "3.11.2",
+    "device": "cpu",
+    "cuda_available": false,
+    "cpu_threads": 10
+  }
+}

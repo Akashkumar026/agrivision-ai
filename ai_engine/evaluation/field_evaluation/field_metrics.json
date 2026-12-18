@@ -1,0 +1,122 @@
+{
+  "total_field_images": 110,
+  "supported_samples": 49,
+  "unsupported_ood_samples": 61,
+  "supported_accuracy": 0.0,
+  "supported_macro_precision": 0.0,
+  "supported_macro_recall": 0.0,
+  "supported_macro_f1": 0.0,
+  "supported_per_class": {
+    "chilli/healthy": {
+      "support": 6,
+      "correct": 0,
+      "accuracy": 0.0,
+      "mean_confidence": 0.6603,
+      "top_predictions": {
+        "groundnut/early_leaf_spot": 2,
+        "groundnut/rust": 2,
+        "tomato/late_blight": 1
+      }
+    },
+    "groundnut/healthy": {
+      "support": 5,
+      "correct": 0,
+      "accuracy": 0.0,
+      "mean_confidence": 0.7552,
+      "top_predictions": {
+        "groundnut/late_leaf_spot": 2,
+        "groundnut/early_leaf_spot": 1,
+        "groundnut/nutrition_deficiency": 1
+      }
+    },
+    "radish/healthy": {
+      "support": 2,
+      "correct": 0,
+      "accuracy": 0.0,
+      "mean_confidence": 0.5366,
+      "top_predictions": {
+        "groundnut/early_leaf_spot": 2
+      }
+    },
+    "rice/healthy": {
+      "support": 16,
+      "correct": 0,
+      "accuracy": 0.0,
+      "mean_confidence": 0.5747,
+      "top_predictions": {
+        "groundnut/rust": 6,
+        "groundnut/nutrition_deficiency": 3,
+        "groundnut/late_leaf_spot": 2
+      }
+    },
+    "rice/leaf_blast": {
+      "support": 5,
+      "correct": 0,
+      "accuracy": 0.0,
+      "mean_confidence": 0.6004,
+      "top_predictions": {
+        "chilli/nutritional_deficiency": 2,
+        "groundnut/early_leaf_spot": 1,
+        "groundnut/rust": 1
+      }
+    },
+    "tomato/early_blight": {
+      "support": 2,
+      "correct": 0,
+      "accuracy": 0.0,
+      "mean_confidence": 0.934,
+      "top_predictions": {
+        "groundnut/early_leaf_spot": 2
+      }
+    },
+    "tomato/healthy": {
+      "support": 11,
+      "correct": 0,
+      "accuracy": 0.0,
+      "mean_confidence": 0.6523,
+      "top_predictions": {
+        "groundnut/late_leaf_spot": 4,
+        "groundnut/rust": 2,
+        "groundnut/early_leaf_spot": 2
+      }
+    },
+    "tomato/late_blight": {
+      "support": 2,
+      "correct": 0,
+      "accuracy": 0.0,
+      "mean_confidence": 0.7737,
+      "top_predictions": {
+        "groundnut/late_leaf_spot": 2
+      }
+    }
+  },
+  "unsupported_ood_summary": {
+    "chilli/anthracnose": {
+      "support": 8,
+      "mean_confidence": 0.6878,
+      "top_predictions": {
+        "groundnut/early_leaf_spot": 3,
+        "groundnut/late_leaf_spot": 2,
+        "groundnut/rust": 1
+      }
+    },
+    "chilli/leaf_curl_virus": {
+      "support": 44,
+      "mean_confidence": 0.6764,
+      "top_predictions": {
+        "groundnut/rust": 13,
+        "groundnut/early_leaf_spot": 10,
+        "groundnut/late_leaf_spot": 9
+      }
+    },
+    "groundnut/leaf_spot": {
+      "support": 9,
+      "mean_confidence": 0.7715,
+      "top_predictions": {
+        "groundnut/healthy": 3,
+        "groundnut/late_leaf_spot": 3,
+        "groundnut/rust": 2
+      }
+    }
+  }
+}

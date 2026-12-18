@@ -1,0 +1,194 @@
+{
+  "test_correct_confidence": {
+    "count": 2645,
+    "mean": 0.9602,
+    "median": 0.9999,
+    "std": 0.0956,
+    "p10": 0.8442,
+    "p25": 0.988,
+    "p75": 1.0,
+    "p90": 1.0,
+    "min": 0.4611,
+    "max": 1.0
+  },
+  "test_incorrect_confidence": {
+    "count": 152,
+    "mean": 0.7133,
+    "median": 0.7197,
+    "std": 0.1678,
+    "p10": 0.5113,
+    "p25": 0.5687,
+    "p75": 0.8638,
+    "p90": 0.9367,
+    "min": 0.2709,
+    "max": 0.9976
+  },
+  "field_supported_confidence": {
+    "count": 49,
+    "mean": 0.6449,
+    "median": 0.6554,
+    "std": 0.2436,
+    "p10": 0.2978,
+    "p25": 0.506,
+    "p75": 0.8181,
+    "p90": 0.9679,
+    "min": 0.1632,
+    "max": 0.9999
+  },
+  "field_unsupported_ood_confidence": {
+    "count": 61,
+    "mean": 0.6919,
+    "median": 0.7502,
+    "std": 0.2265,
+    "p10": 0.3594,
+    "p25": 0.5161,
+    "p75": 0.9037,
+    "p90": 0.9498,
+    "min": 0.1707,
+    "max": 0.9969
+  },
+  "top_10_high_confidence_errors": [
+    {
+      "image_path": "datasets/processed/chilli/cercospora_leaf_spot/chilli_cercospora_leaf_spot_00063.jpg",
+      "true_class": "chilli/cercospora_leaf_spot",
+      "predicted_class": "chilli/nutritional_deficiency",
+      "confidence": 0.9976
+    },
+    {
+      "image_path": "datasets/processed/rice/leaf_blast/rice_leaf_blast_00917.jpg",
+      "true_class": "rice/leaf_blast",
+      "predicted_class": "rice/brown_spot",
+      "confidence": 0.9913
+    },
+    {
+      "image_path": "datasets/processed/chilli/mites_and_thrips/chilli_mites_and_thrips_00010.jpg",
+      "true_class": "chilli/mites_and_thrips",
+      "predicted_class": "chilli/nutritional_deficiency",
+      "confidence": 0.9908
+    },
+    {
+      "image_path": "datasets/processed/tomato/late_blight/tomato_late_blight_01788.jpg",
+      "true_class": "tomato/late_blight",
+      "predicted_class": "tomato/early_blight",
+      "confidence": 0.9837
+    },
+    {
+      "image_path": "datasets/processed/groundnut/early_leaf_spot/groundnut_early_leaf_spot_00179.jpg",
+      "true_class": "groundnut/early_leaf_spot",
+      "predicted_class": "groundnut/healthy",
+      "confidence": 0.9641
+    },
+    {
+      "image_path": "datasets/processed/groundnut/healthy/groundnut_healthy_00649.jpg",
+      "true_class": "groundnut/healthy",
+      "predicted_class": "groundnut/early_leaf_spot",
+      "confidence": 0.9637
+    },
+    {
+      "image_path": "datasets/processed/groundnut/early_leaf_spot/groundnut_early_leaf_spot_00318.jpg",
+      "true_class": "groundnut/early_leaf_spot",
+      "predicted_class": "groundnut/healthy",
+      "confidence": 0.9613
+    },
+    {
+      "image_path": "datasets/processed/groundnut/healthy/groundnut_healthy_00032.jpg",
+      "true_class": "groundnut/healthy",
+      "predicted_class": "groundnut/early_leaf_spot",
+      "confidence": 0.9607
+    },
+    {
+      "image_path": "datasets/processed/groundnut/early_leaf_spot/groundnut_early_leaf_spot_00256.jpg",
+      "true_class": "groundnut/early_leaf_spot",
+      "predicted_class": "groundnut/healthy",
+      "confidence": 0.9577
+    },
+    {
+      "image_path": "datasets/processed/rice/leaf_blast/rice_leaf_blast_00378.jpg",
+      "true_class": "rice/leaf_blast",
+      "predicted_class": "rice/healthy",
+      "confidence": 0.9514
+    }
+  ],
+  "top_10_lowest_confidence_test_cases": [
+    {
+      "image_path": "datasets/processed/groundnut/early_leaf_spot/groundnut_early_leaf_spot_00805.jpg",
+      "true_class": "groundnut/early_leaf_spot",
+      "predicted_class": "groundnut/rust",
+      "confidence": 0.2709,
+      "second_class": "chilli/cercospora_leaf_spot",
+      "margin": 0.0621
+    },
+    {
+      "image_path": "datasets/processed/groundnut/early_leaf_spot/groundnut_early_leaf_spot_00841.jpg",
+      "true_class": "groundnut/early_leaf_spot",
+      "predicted_class": "chilli/nutritional_deficiency",
+      "confidence": 0.3488,
+      "second_class": "groundnut/healthy",
+      "margin": 0.0554
+    },
+    {
+      "image_path": "datasets/processed/rice/leaf_blast/rice_leaf_blast_00323.jpg",
+      "true_class": "rice/leaf_blast",
+      "predicted_class": "rice/brown_spot",
+      "confidence": 0.3512,
+      "second_class": "rice/healthy",
+      "margin": 0.0055
+    },
+    {
+      "image_path": "datasets/processed/groundnut/early_leaf_spot/groundnut_early_leaf_spot_00861.jpg",
+      "true_class": "groundnut/early_leaf_spot",
+      "predicted_class": "groundnut/nutrition_deficiency",
+      "confidence": 0.4016,
+      "second_class": "groundnut/early_leaf_spot",
+      "margin": 0.1331
+    },
+    {
+      "image_path": "datasets/processed/groundnut/early_leaf_spot/groundnut_early_leaf_spot_00645.jpg",
+      "true_class": "groundnut/early_leaf_spot",
+      "predicted_class": "groundnut/healthy",
+      "confidence": 0.4026,
+      "second_class": "groundnut/early_leaf_spot",
+      "margin": 0.0469
+    },
+    {
+      "image_path": "datasets/processed/chilli/nutritional_deficiency/chilli_nutritional_deficiency_00041.jpg",
+      "true_class": "chilli/nutritional_deficiency",
+      "predicted_class": "chilli/healthy",
+      "confidence": 0.4084,
+      "second_class": "chilli/mites_and_thrips",
+      "margin": 0.0726
+    },
+    {
+      "image_path": "datasets/processed/groundnut/early_leaf_spot/groundnut_early_leaf_spot_00736.jpg",
+      "true_class": "groundnut/early_leaf_spot",
+      "predicted_class": "groundnut/healthy",
+      "confidence": 0.4241,
+      "second_class": "groundnut/early_leaf_spot",
+      "margin": 0.0781
+    },
+    {
+      "image_path": "datasets/processed/rice/brown_spot/rice_brown_spot_00124.jpg",
+      "true_class": "rice/brown_spot",
+      "predicted_class": "rice/healthy",
+      "confidence": 0.4355,
+      "second_class": "rice/leaf_blast",
+      "margin": 0.0615
+    },
+    {
+      "image_path": "datasets/processed/rice/healthy/rice_healthy_00064.jpg",
+      "true_class": "rice/healthy",
+      "predicted_class": "rice/leaf_blast",
+      "confidence": 0.4404,
+      "second_class": "rice/healthy",
+      "margin": 0.0522
+    },
+    {
+      "image_path": "datasets/processed/rice/leaf_blast/rice_leaf_blast_00776.jpg",
+      "true_class": "rice/leaf_blast",
+      "predicted_class": "rice/leaf_blast",
+      "confidence": 0.4611,
+      "second_class": "rice/healthy",
+      "margin": 0.064
+    }
+  ]
+}

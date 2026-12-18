@@ -1,0 +1,158 @@
+{
+  "checkpoint_path": "training/outputs/checkpoints/best_model.pth",
+  "best_epoch": 6,
+  "test_samples": 2797,
+  "accuracy": 0.9457,
+  "macro_precision": 0.9183,
+  "macro_recall": 0.9204,
+  "macro_f1": 0.9181,
+  "weighted_precision": 0.9466,
+  "weighted_recall": 0.9457,
+  "weighted_f1": 0.9452,
+  "per_class": {
+    "chilli/cercospora_leaf_spot": {
+      "precision": 0.9167,
+      "recall": 0.9565,
+      "f1_score": 0.9362,
+      "support": 23
+    },
+    "chilli/healthy": {
+      "precision": 0.7778,
+      "recall": 0.6364,
+      "f1_score": 0.7,
+      "support": 11
+    },
+    "chilli/mites_and_thrips": {
+      "precision": 0.75,
+      "recall": 0.75,
+      "f1_score": 0.75,
+      "support": 16
+    },
+    "chilli/nutritional_deficiency": {
+      "precision": 0.7222,
+      "recall": 0.8125,
+      "f1_score": 0.7647,
+      "support": 16
+    },
+    "chilli/powdery_mildew": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 15
+    },
+    "groundnut/early_leaf_spot": {
+      "precision": 0.8571,
+      "recall": 0.7218,
+      "f1_score": 0.7837,
+      "support": 133
+    },
+    "groundnut/healthy": {
+      "precision": 0.8194,
+      "recall": 0.9071,
+      "f1_score": 0.861,
+      "support": 140
+    },
+    "groundnut/late_leaf_spot": {
+      "precision": 0.9712,
+      "recall": 0.9712,
+      "f1_score": 0.9712,
+      "support": 104
+    },
+    "groundnut/nutrition_deficiency": {
+      "precision": 0.8846,
+      "recall": 0.9388,
+      "f1_score": 0.9109,
+      "support": 49
+    },
+    "groundnut/rust": {
+      "precision": 0.9167,
+      "recall": 0.9706,
+      "f1_score": 0.9429,
+      "support": 34
+    },
+    "radish/black_leaf_spot": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 79
+    },
+    "radish/downy_mildew": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 88
+    },
+    "radish/flea_beetle": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 70
+    },
+    "radish/healthy": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 91
+    },
+    "radish/mosaic_virus": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 82
+    },
+    "rice/brown_spot": {
+      "precision": 0.7184,
+      "recall": 0.8222,
+      "f1_score": 0.7668,
+      "support": 90
+    },
+    "rice/healthy": {
+      "precision": 0.8627,
+      "recall": 0.9054,
+      "f1_score": 0.8835,
+      "support": 222
+    },
+    "rice/leaf_blast": {
+      "precision": 0.876,
+      "recall": 0.731,
+      "f1_score": 0.797,
+      "support": 145
+    },
+    "rice/neck_blast": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 133
+    },
+    "tomato/bacterial_spot": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 319
+    },
+    "tomato/early_blight": {
+      "precision": 0.98,
+      "recall": 0.98,
+      "f1_score": 0.98,
+      "support": 150
+    },
+    "tomato/healthy": {
+      "precision": 0.9958,
+      "recall": 1.0,
+      "f1_score": 0.9979,
+      "support": 237
+    },
+    "tomato/late_blight": {
+      "precision": 0.9895,
+      "recall": 0.9895,
+      "f1_score": 0.9895,
+      "support": 285
+    },
+    "tomato/septoria_leaf_spot": {
+      "precision": 1.0,
+      "recall": 0.9962,
+      "f1_score": 0.9981,
+      "support": 265
+    }
+  }
+}
