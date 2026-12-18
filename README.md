@@ -69,16 +69,17 @@ agrivision-ai/
 
 ---
 
-## 4. Download & Install Android APK (`v4.0.0`)
+## 4. Download & Install Android APK (`v6.0.0`)
 
-1. Download **`AgriVision-AI-v4.0.0.apk`** from the GitHub Release page:
-   - **GitHub Release**: https://github.com/Akashkumar026/agrivision-ai/releases/tag/v4.0.0
-   - **Direct Asset**: `AgriVision-AI-v4.0.0.apk` (`90,545,180` bytes / `86.35 MiB`)
-   - **SHA-256**: `4F091F3C0D0552CD35D9A6F5C66E40CE20A2BAAA04D23A38F0B9EA7E1F7C87E0`
+1. Download **`AgriVision-AI-v6.0.0.apk`** from the GitHub Release page:
+   - **GitHub Release**: https://github.com/Akashkumar026/agrivision-ai/releases/tag/v6.0.0
+   - **Direct Download**: https://github.com/Akashkumar026/agrivision-ai/releases/download/v6.0.0/AgriVision-AI-v6.0.0.apk
+   - **Direct Asset**: `AgriVision-AI-v6.0.0.apk` (`90,709,384` bytes / `86.51 MiB`)
+   - **SHA-256**: `37583777C142D94E4A36FC21C39E4C5AF0D0EE805753113645B6F89EEF2BA21D`
 2. Note: The release APK is currently signed with debug keys for testing/distribution (release keystore signing is not configured in `build.gradle.kts`).
 3. On Android, open the downloaded APK and allow installation from your browser/file manager when prompted, or install via ADB:
    ```powershell
-   adb install -r AgriVision-AI-v4.0.0.apk
+   adb install -r AgriVision-AI-v6.0.0.apk
    ```
 
 ---
@@ -111,10 +112,10 @@ cd agrivision-ai/ai_engine
 
 ---
 
-## 6. Testing Results Summary (`v4.0.0+4`)
+## 6. Testing Results Summary (`v6.0.0+6`)
 
 - **`flutter analyze`**: `No issues found!`
-- **`flutter test`**: **`49 / 49` passed** (Grad-CAM asset/math/overlay & slider UI, severity pending & segmentation guards, `0 / 30` team field photo register workflow, field-wise history/timeline/comparison & idempotent migration, temperature scaling & healthy vs diseased checks, end-to-end 5-tab workflow, online ↔ offline sync & cache isolation, `320×568` & `412×915` layout checks across EN/TA/HI/TE, full offline KB & chemical safety, cost estimator & AGMARKNET isolation)
+- **`flutter test`**: **`50 / 50` passed** (Grad-CAM asset/math/overlay & transparent thermal alignment, gallery permission fallback & lost-data recovery, severity pending & segmentation guards, team field photo register workflow, field-wise history/timeline/comparison & idempotent migration, conditional within-crop screening margins, temperature scaling & healthy vs diseased checks, end-to-end 5-tab workflow, online ↔ offline sync & cache isolation, `320×568` & `412×915` layout checks across EN/TA/HI/TE, full offline KB & chemical safety, cost estimator & AGMARKNET isolation)
 - **Backend `pytest`**: **`5 / 5` passed** (health, KB sync + chemical safety gate, `provider_unconfigured` fallback without fake data, negative price validation, Open-Meteo advisories & timeout fallback, rate limiting)
 - **Model Parity (v2 Dual-Output TFLite FP16 vs PyTorch on `n = 2,797` test images)**: `99.86%` agreement, `94.32%` test accuracy, `0.9068` macro F1, calibrated ECE `0.00604` (`T = 0.7432`).
 - **Physical Android Handset Testing**: Pending (no physical phone connected via ADB during verification).
